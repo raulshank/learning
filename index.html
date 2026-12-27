@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Hotel credit weekends</title>
-<meta name="claude:search" content="A trip planner that turns $750 of expiring Sapphire Reserve hotel credits into two Friday to Sunday weekends in 2027 from Washington DC. Pick how you travel, when and how many people, and it chooses the cheapest pair of hotel bookings, shows the cost after credits, and accepts real prices. Teal page with two motel key tags. Also a credit card benefit calculator and weekend getaway finder.">
+<meta name="claude:search" content="A trip planner that turns $750 of expiring Sapphire Reserve hotel credits into two Friday to Sunday weekends in 2027 from Washington DC. Filter by kind of trip (beach, mountains, historic towns, resorts), region, place, month and travel mode, and it chooses the cheapest pair of hotel bookings, shows the cost after credits, and accepts real prices. Teal page with two motel key tags. Also a credit card benefit calculator and weekend getaway finder.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
 <style>
@@ -19,12 +19,15 @@ h2{font-size:26px;line-height:1.15;margin:0 0 8px}
 h3{font-size:22px;line-height:1.2;margin:0}
 p{margin:0 0 12px;max-width:66ch}
 a{color:inherit;text-underline-offset:3px}
-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0 18px}
 label{display:block;font-weight:500;font-size:14px}
 select,input{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;font:16px Rubik,system-ui,sans-serif;color:var(--ink);background:var(--tag);border:1px solid var(--line);border-radius:10px}
 button,.go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--tag);color:var(--ink);font:500 15px Rubik,system-ui,sans-serif;cursor:pointer;text-decoration:none}
 .go{background:var(--btn);border-color:var(--btn);color:#fff}
 :focus-visible{outline:3px solid #ffb59e;outline-offset:2px}
+fieldset{border:0;margin:0 0 24px;padding:0}legend{padding:0;font-weight:500;font-size:14px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:transparent;color:#fff;border-color:#8fc4c8;border-radius:22px}.chips button[aria-pressed=true]{background:#fff;color:#0b4a50;border-color:#fff}
+.do{font-weight:500}
 .tags{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px}
 .tag{background:var(--tag);color:var(--ink);border-radius:36px 36px 20px 20px;padding:52px 22px 22px;position:relative}
 .tag::before{content:"";position:absolute;top:16px;left:50%;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--pool);box-shadow:0 0 0 3px var(--line)}
@@ -44,6 +47,7 @@ button,.go{display:inline-flex;align-items:center;justify-content:center;min-hei
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:36px}
 ol,ul{margin:0;padding-left:22px}li{margin-bottom:10px;max-width:64ch}
 .skip{padding:0;list-style:none}.skip li{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding:8px 0;margin:0}
+@media(min-width:900px){form{grid-template-columns:repeat(6,1fr)}}@media(max-width:600px){.chips button{padding:8px 12px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -51,11 +55,14 @@ ol,ul{margin:0;padding-left:22px}li{margin-bottom:10px;max-width:64ch}
 <h1>Two weekends from $750 in credits</h1>
 <p>Book both by December 28, 2026, and stay any time in 2027. Choose what suits you and the cheapest pair appears below.</p>
 <form id="f">
-<label for="mode">Getting there<select id="mode"><option value="fly">Fly from DC</option><option value="drive">Drive from DC</option><option value="any">Either</option></select></label>
+<label for="kind">Kind of trip<select id="kind"><option value="exp">No big cities</option><option value="beach">Beach</option><option value="mtn">Mountains</option><option value="hist">Historic, food</option><option value="resort">Resort, pools</option><option value="big">Big cities only</option><option value="all">Show everything</option></select></label>
+<label for="reg">Region<select id="reg"><option value="any">Anywhere</option><option value="mid">VA and NC</option><option value="se">Southeast</option><option value="ne">New England</option><option value="ctr">Midwest, Texas</option><option value="west">West</option></select></label>
+<label for="mode">Getting there<select id="mode"><option value="any">Fly or drive</option><option value="fly">Fly from DC</option><option value="drive">Drive from DC</option></select></label>
 <label for="when">When in 2027<select id="when"><option value="any">Any month</option><option value="1">January to March</option><option value="2">April to June</option><option value="3">July to September</option><option value="4">October to December</option></select></label>
 <label for="warm">Weather<select id="warm"><option value="any">Any</option><option value="mild">Skip cold weekends</option></select></label>
 <label for="ppl">People flying<select id="ppl"><option>1</option><option>2</option></select></label>
 </form>
+<fieldset><legend>Places. Tap one or more to see only those.</legend><div class="chips" id="chips"></div></fieldset>
 <div class="tags" id="tags" aria-live="polite"></div>
 <p class="total" id="total"></p>
 </div></header>
@@ -63,7 +70,7 @@ ol,ul{margin:0;padding-left:22px}li{margin-bottom:10px;max-width:64ch}
 <main>
 <section class="band"><div class="in">
 <h2>Every weekend that matches</h2>
-<p class="small">Sorted by hotel cost after a $500 discount, plus airfare and any credit left unused. Weekends in hurricane season, or with only a year-round rate to go on, rank a little lower. Hotel figures are planning estimates from late 2026. Most are medians that mix weekdays and weekends, so check the Friday price in Chase Travel.</p>
+<p class="small">Sorted by hotel cost after a $500 discount, plus airfare and any credit left unused. Long drives, extreme heat and weaker price evidence rank lower. Hotel figures are planning estimates from late 2026. A range runs from the lowest price a tracker found to the hotel’s usual price. Resort towns often charge more on Friday and Saturday, so check your dates in Chase Travel.</p>
 <div id="list"></div>
 </div></section>
 
@@ -74,6 +81,7 @@ ol,ul{margin:0;padding-left:22px}li{margin-bottom:10px;max-width:64ch}
 <li>Second booking: it needs only The Edit label. Make it a separate reservation, because one booking earns only one $250 Edit credit.</li>
 <li>Choose Pay now and charge the card. Pay at hotel earns neither credit, and paying with points lowers the amount that counts.</li>
 <li>Read the cancellation line. If you cancel in 2027, Chase can take the credits back and the 2026 ones can't be reused.</li>
+<li>At resorts, look for a nightly resort fee and parking. Anything paid at the hotel earns no credit.</li>
 <li>Pay today or tomorrow, so the charge posts in 2026.</li>
 </ol></div>
 <div><h2>Weekends to skip</h2><ul class="skip" id="skip"></ul></div>
@@ -90,6 +98,7 @@ ol,ul{margin:0;padding-left:22px}li{margin-bottom:10px;max-width:64ch}
 <div><h2>Where the numbers come from</h2><ul>
 <li>Booking in 2026 for a 2027 stay: <a href="https://thepointsguy.com/news/chase-sapphire-reserve-250-select-hotels-credit-expiring">The Points Guy</a> and <a href="https://www.nerdwallet.com/travel/news/chase-sapphire-reserve-the-edit-hotel-credit">NerdWallet</a></li>
 <li>Hotel rates: <a href="https://quicktravelguides.com/the-edit-hotel-list/double-credit-hotels/">Quick Travel Guides</a>, <a href="https://unspentcredits.com/double-dip/">Unspent Credits</a> and <a href="https://www.kayak.com/Chicago-Hotels-Kimpton-Gray-Hotel.2503784.ksp">KAYAK</a></li>
+<li>Events: <a href="https://www.sundance.org/blogs/2027-sundance-film-festival-to-take-place-january-21-31-in-boulder-colorado/">Sundance</a> and the <a href="https://www.yahoo.com/news/articles/orleans-2027-mardi-gras-parade-193115752.html">Mardi Gras parade schedule</a></li>
 <li>Airfare: KAYAK, Momondo and Google Flights route pages. Ranges are round trip per person, not live quotes.</li>
 </ul></div>
 </div></section>
@@ -98,56 +107,89 @@ ol,ul{margin:0;padding-left:22px}li{margin-bottom:10px;max-width:64ch}
 <script>
 {
 const $=i=>document.getElementById(i);
-// n = estimated nightly rate with fees, fare = round trip per person [low, high]
+// W rows: hotel key, Friday, nightly rate with fees (number or [low, high]), round-trip fare per person, 1 if cold, note, 1 if very hot
 const H={
-gray:{city:'Chicago',hotel:'Kimpton Gray Hotel',to:'ORD'},
-sylvan:{city:'Atlanta (Buckhead)',hotel:'Kimpton Sylvan Hotel',to:'ATL',area:'atl'},
-shane:{city:'Atlanta (Midtown)',hotel:'Kimpton Shane Hotel',to:'ATL',area:'atl'},
-nola:{city:'New Orleans',hotel:'Virgin Hotels New Orleans',to:'MSY'},
-omniB:{city:'Boston',hotel:'Omni Boston Hotel at the Seaport',to:'BOS'},
-omniD:{city:'Denver and Boulder',hotel:'Omni Interlocken Resort, Broomfield',to:'DEN'},
-forum:{city:'Charlottesville, Virginia',hotel:'Kimpton The Forum Hotel',drive:'About 2.5 hours by car'},
-clt:{city:'Charlotte',hotel:'Kimpton Tryon Park Hotel',to:'CLT'},
-indy:{city:'Indianapolis',hotel:'InterContinental Indianapolis',to:'IND'},
-dal:{city:'Dallas',hotel:'Virgin Hotels Dallas',to:'DFW'}};
+savannah:{city:'Savannah, Georgia',hotel:'Kimpton Brice Hotel',to:'SAV',area:'sav',reg:'se',kind:['hist'],do:'Historic squares, riverfront, Southern food, ghost tours'},
+hhead:{city:'Hilton Head, South Carolina',hotel:'Omni Hilton Head Oceanfront Resort',to:'SAV',area:'sav',reg:'se',kind:['beach','resort'],do:'Quiet winter beach, bike paths, golf'},
+forum:{city:'Charlottesville, Virginia',hotel:'Kimpton The Forum Hotel',drive:'About 2.5 hours by car',reg:'mid',kind:['hist','mtn'],do:'Monticello, Blue Ridge wineries, Shenandoah'},
+home:{city:'Hot Springs, Virginia',hotel:'Omni Homestead Resort',drive:'About 4 hours by car',reg:'mid',kind:['mtn','resort'],do:'Warm Springs Pools, skiing, snow tubing, ice skating'},
+wins:{city:'Winston-Salem, North Carolina',hotel:'Kimpton Cardinal Hotel',drive:'About 5.5 hours by car',reg:'mid',kind:['hist'],do:'Old Salem, Yadkin Valley wineries'},
+nola:{city:'New Orleans, Louisiana',hotel:'Virgin Hotels New Orleans',to:'MSY',reg:'se',kind:['hist'],do:'Jazz, food, French Quarter'},
+orl:{city:'ChampionsGate, near Orlando',hotel:'Omni Orlando Resort at ChampionsGate',to:'MCO',reg:'se',kind:['resort'],do:'Wave pool, lazy river, golf, 12 miles from Disney World'},
+vero:{city:'Vero Beach, Florida',hotel:'Kimpton Vero Beach Hotel & Spa',to:'MCO',reg:'se',kind:['beach','resort'],do:'Oceanfront, small beach town'},
+scot:{city:'Scottsdale, Arizona',hotel:'Omni Scottsdale Resort at Montelucia',to:'PHX',reg:'west',kind:['resort'],do:'Desert resort pools and spa, sunrise hikes'},
+omniD:{city:'Broomfield, near Boulder',hotel:'Omni Interlocken Resort',to:'DEN',reg:'west',kind:['mtn','resort'],do:'Boulder, Flatirons hikes, day trip to the Rockies'},
+slc:{city:'Salt Lake City, Utah',hotel:'Kimpton Hotel Monaco',to:'SLC',reg:'west',kind:['mtn'],do:'Ski day trips, Park City'},
+boz:{city:'Bozeman, Montana',hotel:'Kimpton Armory Hotel',to:'BZN',reg:'west',kind:['mtn'],do:'Mountain town, hot springs, road trip to Yellowstone'},
+nh:{city:'Bretton Woods, New Hampshire',hotel:'Omni Mount Washington Resort',to:'BOS',reg:'ne',kind:['mtn','resort'],do:'Grand historic lodge, skiing, White Mountains'},
+gray:{city:'Chicago, Illinois',hotel:'Kimpton Gray Hotel',to:'ORD',reg:'ctr',big:1,do:'Museums, theater, food'},
+sylvan:{city:'Atlanta, Georgia',hotel:'Kimpton Sylvan Hotel, Buckhead',to:'ATL',area:'atl',reg:'se',big:1,do:'Food, BeltLine, museums'},
+shane:{city:'Atlanta, Georgia',hotel:'Kimpton Shane Hotel, Midtown',to:'ATL',area:'atl',reg:'se',big:1,do:'Food, BeltLine, museums'},
+omniB:{city:'Boston, Massachusetts',hotel:'Omni Boston Hotel at the Seaport',to:'BOS',reg:'ne',big:1,do:'Waterfront, Freedom Trail'},
+clt:{city:'Charlotte, North Carolina',hotel:'Kimpton Tryon Park Hotel',to:'CLT',reg:'mid',big:1,do:'Museums, breweries'},
+indy:{city:'Indianapolis, Indiana',hotel:'InterContinental Indianapolis',to:'IND',reg:'ctr',big:1,do:'Museums, canal walk'},
+sat:{city:'San Antonio, Texas',hotel:'InterContinental San Antonio Riverwalk',to:'SAT',reg:'ctr',big:1,do:'River Walk, the Alamo, historic missions'},
+dal:{city:'Dallas, Texas',hotel:'Virgin Hotels Dallas',to:'DFW',reg:'ctr',big:1,do:'Art, food, live music'}};
 const W=[
+['savannah','2027-01-22',[209,368],[229,296],0,'January is Savannah’s cheapest hotel month. Trackers found $209 and $258 a night on January weekdays.'],
+['savannah','2027-01-29',[209,368],[229,296],0,'January is Savannah’s cheapest hotel month. Trackers found $209 and $258 a night on January weekdays.'],
+['savannah','2027-07-23',368,[229,296],0,'The hotel’s usual price. July is among the cheapest months for both hotels and fares. Hot and humid.',1],
+['hhead','2027-01-29',334,[229,296],0,'January median, the hotel’s lowest. Too cool to swim. About $45 to $50 a night in resort fees, and you will want a car.'],
+['hhead','2027-02-26',353,[229,296],0,'February median, half the summer price. About $45 to $50 a night in resort fees, and you will want a car.'],
+['forum','2027-01-29',[191,262],[0,0],1,'A tracker found $191 a night from Sunday, January 31. The hotel’s credit eligibility changed in 2026, so check the label.'],
+['forum','2027-02-26',[191,262],[0,0],1,'Estimate from winter lows and the usual price. The hotel’s credit eligibility changed in 2026, so check the label.'],
+['home','2027-01-29',[299,517],[0,0],1,'Trackers found $299 on a January weekday. Ski weekends run higher. Expect a resort fee, and reserve the pools ahead.'],
+['home','2027-02-26',[303,517],[0,0],1,'Trackers found $303 from Sunday, February 21. Weekends run higher. Expect a resort fee, and reserve the pools ahead.'],
+['wins','2027-01-29',[201,281],[0,0],1,'January is North Carolina’s cheapest month for Edit hotels. A tracker found $201 in late December.'],
+['nola','2027-01-22',271,[216,333],0,'January median. Early parade weekend: Krewe Bohème on Friday and Krewe du Vieux on Saturday. Lively, and it may lift the price.'],
+['nola','2027-07-23',174,[216,375],0,'July median, the lowest of the year. Very hot, and hurricane season.',1],
+['nola','2027-08-20',176,[216,352],0,'August median. KAYAK’s cheapest month to fly from DCA. Hot, and hurricane season.',1],
+['orl','2027-08-20',331,[190,227],0,'August median, the hotel’s lowest. Hot, and hurricane season.',1],
+['orl','2027-12-03',335,[190,314],0,'December median, well before Christmas week. Flights for these dates are not on sale yet.'],
+['vero','2027-01-22',[382,591],[190,227],0,'A tracker found $382 a night from Thursday, January 7. Fly to Orlando, then drive about 2 hours.'],
+['scot','2027-07-23',289,[355,518],0,'July median, a third of the February price. Often above 105°F, so this is a pool trip.',1],
+['scot','2027-08-20',288,[324,464],0,'August median, the hotel’s lowest. Often above 100°F, so this is a pool trip.',1],
+['omniD','2027-02-05',[243,311],[231,342],1,'February is the cheapest month to fly to Denver. Falls after Sundance, which fills Boulder until January 31. You will want a car.'],
+['slc','2027-01-22',[172,319],[359,404],1,'A tracker found $172 a night from January 3. January is KAYAK’s cheapest month to fly there. One tracker once dropped this hotel from the credit list, so check the label.'],
+['boz','2027-10-22',[269,515],[348,398],1,'October is KAYAK’s cheapest month to fly there. The $269 low was not for these dates.'],
+['nh','2027-01-29',[347,566],[156,238],1,'A tracker found $347 a night from January 4. Fly to Boston, then drive about 3 hours. Ski weekends run higher.'],
 ['gray','2027-02-19',266,[220,332],1,'A tracker found $249 to $266 a night from Thursday, February 18. February is the cheapest month for Chicago Edit hotels. The Auto Show is on. One list omits this hotel from the $250 select credit, so check the label.'],
 ['gray','2027-01-29',302,[220,320],1,'KAYAK’s January average, the hotel’s cheapest month.'],
 ['sylvan','2027-01-29',196,[137,189],1,'January median. January is also the cheapest month for DC to Atlanta fares.'],
 ['sylvan','2027-02-26',193,[137,277],0,'February median, the hotel’s lowest of the year.'],
 ['sylvan','2027-03-05',196,[157,277],0,'March median. Warmer, but fares rise in March.'],
 ['sylvan','2027-04-16',220,[157,277],0,'April median.'],
-['sylvan','2027-08-20',205,[157,277],0,'August median. Hot.'],
+['sylvan','2027-08-20',205,[157,277],0,'August median. Hot.',1],
 ['sylvan','2027-11-05',204,[157,277],0,'November median, in mild fall weather.'],
-['shane','2027-01-22',275,[137,189],1,'The hotel’s year-round typical rate. January is one of Atlanta’s three cheapest hotel months.'],
-['shane','2027-05-14',275,[157,277],0,'The hotel’s year-round typical rate. May is one of Atlanta’s three cheapest hotel months.'],
-['nola','2027-01-22',271,[216,333],0,'January median. Falls before the big Mardi Gras weekends.'],
-['nola','2027-07-23',174,[216,375],0,'July median, the lowest of the year. Very hot, and hurricane season.'],
-['nola','2027-08-20',176,[216,352],0,'August median. KAYAK’s cheapest month to fly from DCA. Hot, and hurricane season.'],
+['shane','2027-01-22',275,[137,189],1,'The hotel’s year-round usual price. January is one of Atlanta’s three cheapest hotel months.'],
+['shane','2027-05-14',275,[157,277],0,'The hotel’s year-round usual price. May is one of Atlanta’s three cheapest hotel months.'],
 ['omniB','2027-01-22',358,[156,238],1,'January median. January is KAYAK’s cheapest month for DC to Boston.'],
 ['omniB','2027-12-03',314,[156,238],1,'December median, the hotel’s lowest. Flights for these dates are not on sale yet.'],
-['omniD','2027-02-05',307,[231,342],1,'The hotel’s year-round typical rate. February is the cheapest month to fly to Denver. You will want a car.'],
-['forum','2027-01-29',262,[0,0],1,'The hotel’s typical rate. A tracker found $191 a night from Sunday, January 31. Its credit eligibility changed in 2026, so check the label.'],
-['forum','2027-02-26',262,[0,0],1,'The hotel’s typical rate. Its credit eligibility changed in 2026, so check the label.'],
-['clt','2027-01-29',337,[189,211],1,'The hotel’s typical rate. January is North Carolina’s cheapest month for Edit hotels.'],
-['indy','2027-01-22',326,[175,339],1,'The hotel’s typical rate. January is the cheapest month to fly there.'],
+['clt','2027-01-29',337,[189,211],1,'The hotel’s year-round usual price. January is North Carolina’s cheapest month for Edit hotels.'],
+['indy','2027-01-22',326,[175,339],1,'The hotel’s year-round usual price. January is the cheapest month to fly there.'],
+['sat','2027-01-22',[178,261],[185,333],0,'A tracker found $178 a night from January 6. January is the cheapest month to fly there.'],
 ['dal','2027-05-21',311,[287,449],0,'A tracker found this price for this exact Friday. It is the weekend before Memorial Day weekend.'],
 ['dal','2027-01-22',363,[185,317],1,'January median. January and February have the lowest fares.']
-].map(([h,d,n,fare,cold,why])=>({id:h+d,h,d,n,fare,cold,why,...H[h]}));
+].map(([h,d,n,fare,cold,why,hot])=>({id:h+d,h,d,n:[].concat(n),fare,cold,why,hot,...H[h]}));
 const day=(s,k=0)=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d+k)};
 const iso=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
 const md=t=>t.toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const span=w=>{const a=day(w.d),b=day(w.d,2);return md(a)+' – '+(a.getMonth()===b.getMonth()?b.getDate():md(b))};
 const usd=n=>'$'+Math.round(n).toLocaleString('en-US');
 const KEY='credit-weekends-1';
-let S={mode:'fly',when:'any',warm:'any',ppl:'1',a:null,b:null,p:{}};
-try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
-S.p=S.p||{};
+let S={kind:'exp',reg:'any',mode:'any',when:'any',warm:'any',ppl:'1',only:[],a:null,b:null,p:{}};
+// saves from the first version have no kind: keep their prices, start on the new filters
+try{const o=JSON.parse(localStorage.getItem(KEY))||{};if(!o.kind){delete o.mode;o.a=o.b=null}Object.assign(S,o)}catch(e){}
+S.p=S.p||{};S.only=S.only||[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const price=w=>S.p[w.id]>0?S.p[w.id]:w.n*2;
-const calc=(w,cap)=>{const t=price(w),used=Math.min(t,cap),n=+S.ppl,air=[w.fare[0]*n,w.fare[1]*n];
- return{t,used,left:t-used,waste:cap-used,air,score:t-used+(cap-used)+(air[0]+air[1])/2+(/hurricane/.test(w.why)?60:0)+(/typical rate/.test(w.why)?40:0)}};
-const match=w=>(S.mode==='any'||(S.mode==='drive')===!!w.drive)&&(S.when==='any'||Math.floor(day(w.d).getMonth()/3)+1===+S.when)&&(S.warm==='any'||!w.cold);
+const ends=w=>S.p[w.id]>0?[S.p[w.id],S.p[w.id]]:[w.n[0]*2,(w.n[1]||w.n[0])*2];
+const price=w=>(ends(w)[0]+ends(w)[1])/2;
+const rng=(a,b)=>a===b?usd(a):usd(a)+' – '+usd(b);
+const calc=(w,cap)=>{const e=ends(w),t=price(w),used=Math.min(t,cap),n=+S.ppl,air=[w.fare[0]*n,w.fare[1]*n];
+ return{e,pay:e.map(v=>Math.max(0,v-cap)),use:e.map(v=>Math.min(v,cap)),waste:cap-used,air,score:t-used+(cap-used)+(air[0]+air[1])/2+(w.hot?200:0)+(w.drive?60*parseFloat(w.drive.slice(6)):0)+(/usual price\. /.test(w.why)?40:0)}};
+const kindOk=w=>S.kind==='all'||(S.kind==='big'?w.big:!w.big&&(S.kind==='exp'||w.kind.includes(S.kind)));
+const wide=w=>kindOk(w)&&(S.reg==='any'||w.reg===S.reg)&&(S.mode==='any'||(S.mode==='drive')===!!w.drive)&&(S.when==='any'||Math.floor(day(w.d).getMonth()/3)+1===+S.when)&&(S.warm==='any'||!w.cold);
+const match=w=>wide(w)&&(!S.only.length||S.only.includes(w.city));
 const place=w=>w.area||w.h;
 const clash=(x,y)=>x.d===y.d||place(x)===place(y);
 function best(){
@@ -158,35 +200,39 @@ function best(){
  if(A||B)return[A||null,B||null];
  return[[...L].sort((p,q)=>calc(p,500).score-calc(q,500).score)[0]||null,null];
 }
-const airText=c=>c.air[1]?usd(c.air[0])+' – '+usd(c.air[1]):'None';
+const airText=c=>c.air[1]?rng(...c.air):'None';
 const flights=w=>'https://www.google.com/travel/flights?q='+encodeURIComponent('Flights from WAS to '+w.to+' on '+w.d+' through '+iso(day(w.d,2)));
 function tag(w,slot){
  const cap=slot==='a'?500:250,name=slot==='a'?'First booking, $500 off':'Second booking, $250 off';
- if(!w)return`<article class="tag"><p class="off">${name}</p><h3>No other city matches</h3><p>Widen the choices above, or pick a weekend from the list below.</p></article>`;
+ if(!w)return`<article class="tag"><p class="off">${name}</p><h3>No other place matches</h3><p>Widen the choices above or tap more places.</p></article>`;
  const c=calc(w,cap);
- return`<article class="tag"><p class="off">${name}</p><p class="date">${span(w)}</p><h3>${w.city}</h3><p>${w.hotel}</p>
- <div class="sum"><div><span>Two nights${S.p[w.id]>0?'':', estimate'}</span><span>${usd(c.t)}</span></div><div><span>Credits</span><span>−${usd(c.used)}</span></div><div class="big"><span>You pay the hotel</span><span>${usd(c.left)}</span></div><div><span>${w.drive?w.drive:'Airfare, round trip'}</span><span>${w.drive?'No airfare':airText(c)}</span></div></div>
- ${c.waste>0?`<p class="off">${usd(c.waste)} of credit left unused. Try a better room.</p>`:''}<p class="small">${w.why}</p>
+ return`<article class="tag"><p class="off">${name}</p><p class="date">${span(w)}</p><h3>${w.city}</h3><p>${w.hotel}</p><p class="do">${w.do}</p>
+ <div class="sum"><div><span>Two nights${S.p[w.id]>0?'':', estimate'}</span><span>${rng(...c.e)}</span></div><div><span>Credits</span><span>−${rng(...c.use)}</span></div><div class="big"><span>You pay the hotel</span><span>${rng(...c.pay)}</span></div><div><span>${w.drive?w.drive:'Airfare, round trip'}</span><span>${w.drive?'No airfare':airText(c)}</span></div></div>
+ ${c.use[0]<cap?`<p class="off">${c.use[1]<cap?'':'Up to '}${usd(cap-c.use[0])} of credit could go unused. Try a better room.</p>`:''}<p class="small">${w.why}</p>
  <label for="p${slot}">Chase Travel total for two nights<input id="p${slot}" data-id="${w.id}" inputmode="decimal" placeholder="Type the real price" value="${S.p[w.id]||''}"></label>
  <div class="acts"><a class="go" href="https://www.chase.com/travel">Open Chase Travel</a>${w.to?`<a class="go" href="${flights(w)}">Check flights</a>`:''}</div></article>`}
 function draw(){
- for(const k of['mode','when','warm','ppl'])$(k).value=S[k];
+ for(const k of['kind','reg','mode','when','warm','ppl'])$(k).value=S[k];
+ const names=[...new Set(W.filter(wide).map(w=>w.city))].sort();S.only=S.only.filter(c=>names.includes(c));
+ $('chips').innerHTML=names.map(c=>`<button type="button" data-c="${c}" aria-pressed="${S.only.includes(c)}">${c.startsWith('Champ')?'Orlando area':c.startsWith('Broom')?'Boulder area':c.split(',')[0]}</button>`).join('')+(S.only.length?'<button type="button" data-c="">Clear</button>':'');
  const [x,y]=best();
  $('tags').innerHTML=tag(x,'a')+tag(y,'b');
- if(x&&y){const a=calc(x,500),b=calc(y,250),h=a.left+b.left,lo=a.air[0]+b.air[0],hi=a.air[1]+b.air[1];
-  $('total').textContent=`Both weekends: about ${usd(h)} for hotels after ${usd(a.used+b.used)} in credits`+(hi?`, plus ${usd(lo)} to ${usd(hi)} for flights.`:'.')+(x.d===y.d?' These two are on the same weekend, so change one.':'')}
+ if(x&&y){const a=calc(x,500),b=calc(y,250),h=a.pay.map((v,i)=>v+b.pay[i]),lo=a.air[0]+b.air[0],hi=a.air[1]+b.air[1];
+  $('total').textContent=`Both weekends: about ${rng(...h)} for hotels after ${a.use[0]+b.use[0]<750?'up to ':''}${usd(a.use[1]+b.use[1])} in credits`+(hi?`, plus ${usd(lo)} to ${usd(hi)} for flights.`:'.')+(x.d===y.d?' These two are on the same weekend, so change one.':'')}
  else $('total').textContent='';
  const L=W.filter(match).sort((p,q)=>calc(p,500).score-calc(q,500).score);
- $('list').innerHTML=L.map(w=>{const c=calc(w,500),on=w===x||w===y;return`<div class="row${on?' on':''}"><b>${span(w)}</b><div><b>${w.city}</b><p>${w.hotel}</p><p class="small">${w.why}</p></div><div><p class="cost">${usd(c.left)} after $500 off</p><p class="small">${w.drive?w.drive:'Flights '+airText(c)}</p></div><div class="acts"><button data-s="a" data-id="${w.id}" aria-pressed="${w===x}">${w===x?'First ✓':'Use first'}</button><button data-s="b" data-id="${w.id}" aria-pressed="${w===y}">${w===y?'Second ✓':'Use second'}</button></div></div>`}).join('')||'<p>No weekends match. Try “Any month”, or change how you get there.</p>';
+ $('list').innerHTML=L.map(w=>{const c=calc(w,500),on=w===x||w===y;return`<div class="row${on?' on':''}"><b>${span(w)}</b><div><b>${w.city}</b><p>${w.hotel}</p><p class="do">${w.do}</p><p class="small">${w.why}</p></div><div><p class="cost">${rng(...c.pay)} after $500 off</p><p class="small">${w.drive?w.drive:'Flights '+airText(c)}</p></div><div class="acts"><button data-s="a" data-id="${w.id}" aria-pressed="${w===x}">${w===x?'First ✓':'Use first'}</button><button data-s="b" data-id="${w.id}" aria-pressed="${w===y}">${w===y?'Second ✓':'Use second'}</button></div></div>`}).join('')||'<p>No weekends match. Try “Any month”, another region or another kind of trip.</p>';
  save();
 }
 $('f').addEventListener('submit',e=>e.preventDefault());
 $('f').addEventListener('change',e=>{S[e.target.id]=e.target.value;S.a=S.b=null;draw()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;
+ S.only=!c?[]:S.only.includes(c)?S.only.filter(x=>x!==c):[...S.only,c];S.a=S.b=null;draw();[...$('chips').children].find(x=>x.dataset.c===c)?.focus()});
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{s,id}=b.dataset,o=s==='a'?'b':'a';
  const [x,y]=best(),other=s==='a'?y:x;S[s]=id;S[o]=other&&other.id!==id?other.id:null;draw();$('tags').scrollIntoView({block:'start'})});
 $('tags').addEventListener('change',e=>{const i=e.target.dataset.id;if(!i)return;const[x,y]=best();S.a=x&&x.id;S.b=y&&y.id;
  const v=parseFloat(e.target.value.replace(/[^\d.]/g,''));if(v>0)S.p[i]=v;else delete S.p[i];draw()});
-$('skip').innerHTML=[['Jan 15 – 18','Martin Luther King Jr. Day'],['Feb 5 – 9','Mardi Gras, New Orleans only'],['Feb 12 – 15','Presidents Day and Valentine’s'],['Mar 26 – 28','Easter'],['May 28 – 31','Memorial Day'],['Jun 18 – 20','Juneteenth'],['Jul 2 – 5','Independence Day'],['Sep 3 – 6','Labor Day'],['Oct 8 – 11','Columbus Day'],['Nov 24 – 28','Thanksgiving']].map(r=>`<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('');
+$('skip').innerHTML=[['Jan 15 – 18','Martin Luther King Jr. Day'],['Jan 21 – 31','Sundance festival, Boulder only'],['Feb 5 – 9','Mardi Gras, New Orleans only'],['Feb 12 – 15','Presidents Day and Valentine’s'],['Mar 26 – 28','Easter'],['May 28 – 31','Memorial Day'],['Jun 18 – 20','Juneteenth'],['Jul 2 – 5','Independence Day'],['Sep 3 – 6','Labor Day'],['Oct 8 – 11','Columbus Day'],['Nov 24 – 28','Thanksgiving']].map(r=>`<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('');
 draw();
 }
 </script>
