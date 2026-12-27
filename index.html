@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hotel credit weekends</title>
+<meta name="claude:search" content="A trip planner that turns $750 of expiring Sapphire Reserve hotel credits into two Friday to Sunday weekends in 2027 from Washington DC. Pick how you travel, when and how many people, and it chooses the cheapest pair of hotel bookings, shows the cost after credits, and accepts real prices. Teal page with two motel key tags. Also a credit card benefit calculator and weekend getaway finder.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1b1d);--ink:light-dark(#12282b,#e8f3f3);--soft:light-dark(#4a6265,#a5bcbe);--line:light-dark(#cfdcdd,#2b4144);--pool:light-dark(#0b6e75,#0a4a50);--tag:light-dark(#fff,#132a2d);--hot:light-dark(#c93a14,#ff8a66);--btn:#c93a14;--pick:light-dark(#e3f3f3,#15363a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,52px) max(5vw,16px)}
+.in{max-width:1120px;margin:auto}
+.pool{background:var(--pool);color:#fff}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:700;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;margin:0 0 8px}
+h3{font-size:22px;line-height:1.2;margin:0}
+p{margin:0 0 12px;max-width:66ch}
+a{color:inherit;text-underline-offset:3px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+label{display:block;font-weight:500;font-size:14px}
+select,input{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;font:16px Rubik,system-ui,sans-serif;color:var(--ink);background:var(--tag);border:1px solid var(--line);border-radius:10px}
+button,.go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--tag);color:var(--ink);font:500 15px Rubik,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.go{background:var(--btn);border-color:var(--btn);color:#fff}
+:focus-visible{outline:3px solid #ffb59e;outline-offset:2px}
+.tags{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px}
+.tag{background:var(--tag);color:var(--ink);border-radius:36px 36px 20px 20px;padding:52px 22px 22px;position:relative}
+.tag::before{content:"";position:absolute;top:16px;left:50%;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--pool);box-shadow:0 0 0 3px var(--line)}
+.off{color:var(--hot);font-weight:600;margin:0}
+.date{font-size:clamp(28px,4vw,36px);font-weight:700;line-height:1.1;margin:4px 0 6px}
+.sum{display:grid;gap:4px;margin:14px 0;padding:12px 0;border-block:1px solid var(--line)}
+.sum div{display:flex;justify-content:space-between;gap:12px}
+.sum .big{font-weight:700;font-size:19px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.small{font-size:14px;color:var(--soft)}
+.pool .total{font-size:20px;font-weight:600;margin:22px 0 0;max-width:none}
+.row{display:grid;grid-template-columns:130px minmax(0,1fr) 170px 210px;gap:16px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.row b{font-size:18px}.row .cost{font-weight:600}
+.row.on{background:var(--pick);margin-inline:-12px;padding-inline:12px;border-radius:10px}
+.row .acts{margin:0}.row p{margin:0}
+@media(max-width:760px){.row{grid-template-columns:1fr;gap:6px}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:36px}
+ol,ul{margin:0;padding-left:22px}li{margin-bottom:10px;max-width:64ch}
+.skip{padding:0;list-style:none}.skip li{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding:8px 0;margin:0}
+</style>
+</head>
+<body>
+<header class="band pool"><div class="in">
+<h1>Two weekends from $750 in credits</h1>
+<p>Book both by December 28, 2026, and stay any time in 2027. Choose what suits you and the cheapest pair appears below.</p>
+<form id="f">
+<label for="mode">Getting there<select id="mode"><option value="fly">Fly from DC</option><option value="drive">Drive from DC</option><option value="any">Either</option></select></label>
+<label for="when">When in 2027<select id="when"><option value="any">Any month</option><option value="1">January to March</option><option value="2">April to June</option><option value="3">July to September</option><option value="4">October to December</option></select></label>
+<label for="warm">Weather<select id="warm"><option value="any">Any</option><option value="mild">Skip cold weekends</option></select></label>
+<label for="ppl">People flying<select id="ppl"><option>1</option><option>2</option></select></label>
+</form>
+<div class="tags" id="tags" aria-live="polite"></div>
+<p class="total" id="total"></p>
+</div></header>
+
+<main>
+<section class="band"><div class="in">
+<h2>Every weekend that matches</h2>
+<p class="small">Sorted by hotel cost after a $500 discount, plus airfare and any credit left unused. Weekends in hurricane season, or with only a year-round rate to go on, rank a little lower. Hotel figures are planning estimates from late 2026. Most are medians that mix weekdays and weekends, so check the Friday price in Chase Travel.</p>
+<div id="list"></div>
+</div></section>
+
+<section class="band pool"><div class="in two">
+<div><h2>Before you pay</h2><ol>
+<li>Search the hotel and dates in <a href="https://www.chase.com/travel">Chase Travel</a>, signed in with your Sapphire Reserve.</li>
+<li>First booking: look for both The Edit label and the “eligible for $250 select hotel credit” line. Get the total to $500 or more, with a better room if needed.</li>
+<li>Second booking: it needs only The Edit label. Make it a separate reservation, because one booking earns only one $250 Edit credit.</li>
+<li>Choose Pay now and charge the card. Pay at hotel earns neither credit, and paying with points lowers the amount that counts.</li>
+<li>Read the cancellation line. If you cancel in 2027, Chase can take the credits back and the 2026 ones can't be reused.</li>
+<li>Pay today or tomorrow, so the charge posts in 2026.</li>
+</ol></div>
+<div><h2>Weekends to skip</h2><ul class="skip" id="skip"></ul></div>
+</div></section>
+
+<section class="band"><div class="in two">
+<div><h2>How the credits work</h2><ul>
+<li>The Edit gives two $250 credits for 2026, one per prepaid stay of two nights or more.</li>
+<li>The $250 select hotels credit is for 2026 only. It covers IHG (including Kimpton), Omni, Virgin, Montage, Pendry, Minor and Pan Pacific.</li>
+<li>One stay at a hotel in both programs takes $500 off. The last $250 needs a second stay.</li>
+<li>An unused $300 travel credit can also apply to these bookings. It is not counted here.</li>
+<li>The two Edit credits reset on January 1, 2027.</li>
+</ul></div>
+<div><h2>Where the numbers come from</h2><ul>
+<li>Booking in 2026 for a 2027 stay: <a href="https://thepointsguy.com/news/chase-sapphire-reserve-250-select-hotels-credit-expiring">The Points Guy</a> and <a href="https://www.nerdwallet.com/travel/news/chase-sapphire-reserve-the-edit-hotel-credit">NerdWallet</a></li>
+<li>Hotel rates: <a href="https://quicktravelguides.com/the-edit-hotel-list/double-credit-hotels/">Quick Travel Guides</a>, <a href="https://unspentcredits.com/double-dip/">Unspent Credits</a> and <a href="https://www.kayak.com/Chicago-Hotels-Kimpton-Gray-Hotel.2503784.ksp">KAYAK</a></li>
+<li>Airfare: KAYAK, Momondo and Google Flights route pages. Ranges are round trip per person, not live quotes.</li>
+</ul></div>
+</div></section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+// n = estimated nightly rate with fees, fare = round trip per person [low, high]
+const H={
+gray:{city:'Chicago',hotel:'Kimpton Gray Hotel',to:'ORD'},
+sylvan:{city:'Atlanta (Buckhead)',hotel:'Kimpton Sylvan Hotel',to:'ATL',area:'atl'},
+shane:{city:'Atlanta (Midtown)',hotel:'Kimpton Shane Hotel',to:'ATL',area:'atl'},
+nola:{city:'New Orleans',hotel:'Virgin Hotels New Orleans',to:'MSY'},
+omniB:{city:'Boston',hotel:'Omni Boston Hotel at the Seaport',to:'BOS'},
+omniD:{city:'Denver and Boulder',hotel:'Omni Interlocken Resort, Broomfield',to:'DEN'},
+forum:{city:'Charlottesville, Virginia',hotel:'Kimpton The Forum Hotel',drive:'About 2.5 hours by car'},
+clt:{city:'Charlotte',hotel:'Kimpton Tryon Park Hotel',to:'CLT'},
+indy:{city:'Indianapolis',hotel:'InterContinental Indianapolis',to:'IND'},
+dal:{city:'Dallas',hotel:'Virgin Hotels Dallas',to:'DFW'}};
+const W=[
+['gray','2027-02-19',266,[220,332],1,'A tracker found $249 to $266 a night from Thursday, February 18. February is the cheapest month for Chicago Edit hotels. The Auto Show is on. One list omits this hotel from the $250 select credit, so check the label.'],
+['gray','2027-01-29',302,[220,320],1,'KAYAK’s January average, the hotel’s cheapest month.'],
+['sylvan','2027-01-29',196,[137,189],1,'January median. January is also the cheapest month for DC to Atlanta fares.'],
+['sylvan','2027-02-26',193,[137,277],0,'February median, the hotel’s lowest of the year.'],
+['sylvan','2027-03-05',196,[157,277],0,'March median. Warmer, but fares rise in March.'],
+['sylvan','2027-04-16',220,[157,277],0,'April median.'],
+['sylvan','2027-08-20',205,[157,277],0,'August median. Hot.'],
+['sylvan','2027-11-05',204,[157,277],0,'November median, in mild fall weather.'],
+['shane','2027-01-22',275,[137,189],1,'The hotel’s year-round typical rate. January is one of Atlanta’s three cheapest hotel months.'],
+['shane','2027-05-14',275,[157,277],0,'The hotel’s year-round typical rate. May is one of Atlanta’s three cheapest hotel months.'],
+['nola','2027-01-22',271,[216,333],0,'January median. Falls before the big Mardi Gras weekends.'],
+['nola','2027-07-23',174,[216,375],0,'July median, the lowest of the year. Very hot, and hurricane season.'],
+['nola','2027-08-20',176,[216,352],0,'August median. KAYAK’s cheapest month to fly from DCA. Hot, and hurricane season.'],
+['omniB','2027-01-22',358,[156,238],1,'January median. January is KAYAK’s cheapest month for DC to Boston.'],
+['omniB','2027-12-03',314,[156,238],1,'December median, the hotel’s lowest. Flights for these dates are not on sale yet.'],
+['omniD','2027-02-05',307,[231,342],1,'The hotel’s year-round typical rate. February is the cheapest month to fly to Denver. You will want a car.'],
+['forum','2027-01-29',262,[0,0],1,'The hotel’s typical rate. A tracker found $191 a night from Sunday, January 31. Its credit eligibility changed in 2026, so check the label.'],
+['forum','2027-02-26',262,[0,0],1,'The hotel’s typical rate. Its credit eligibility changed in 2026, so check the label.'],
+['clt','2027-01-29',337,[189,211],1,'The hotel’s typical rate. January is North Carolina’s cheapest month for Edit hotels.'],
+['indy','2027-01-22',326,[175,339],1,'The hotel’s typical rate. January is the cheapest month to fly there.'],
+['dal','2027-05-21',311,[287,449],0,'A tracker found this price for this exact Friday. It is the weekend before Memorial Day weekend.'],
+['dal','2027-01-22',363,[185,317],1,'January median. January and February have the lowest fares.']
+].map(([h,d,n,fare,cold,why])=>({id:h+d,h,d,n,fare,cold,why,...H[h]}));
+const day=(s,k=0)=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d+k)};
+const iso=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+const md=t=>t.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const span=w=>{const a=day(w.d),b=day(w.d,2);return md(a)+' – '+(a.getMonth()===b.getMonth()?b.getDate():md(b))};
+const usd=n=>'$'+Math.round(n).toLocaleString('en-US');
+const KEY='credit-weekends-1';
+let S={mode:'fly',when:'any',warm:'any',ppl:'1',a:null,b:null,p:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+S.p=S.p||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const price=w=>S.p[w.id]>0?S.p[w.id]:w.n*2;
+const calc=(w,cap)=>{const t=price(w),used=Math.min(t,cap),n=+S.ppl,air=[w.fare[0]*n,w.fare[1]*n];
+ return{t,used,left:t-used,waste:cap-used,air,score:t-used+(cap-used)+(air[0]+air[1])/2+(/hurricane/.test(w.why)?60:0)+(/typical rate/.test(w.why)?40:0)}};
+const match=w=>(S.mode==='any'||(S.mode==='drive')===!!w.drive)&&(S.when==='any'||Math.floor(day(w.d).getMonth()/3)+1===+S.when)&&(S.warm==='any'||!w.cold);
+const place=w=>w.area||w.h;
+const clash=(x,y)=>x.d===y.d||place(x)===place(y);
+function best(){
+ const L=W.filter(match),A=W.find(w=>w.id===S.a),B=W.find(w=>w.id===S.b);let r=null;
+ for(const x of A?[A]:L)for(const y of B?[B]:L){if(x.id===y.id||(!(A&&B)&&clash(x,y)))continue;
+  const s=calc(x,500).score+calc(y,250).score;if(!r||s<r.s)r={x,y,s}}
+ if(r)return[r.x,r.y];
+ if(A||B)return[A||null,B||null];
+ return[[...L].sort((p,q)=>calc(p,500).score-calc(q,500).score)[0]||null,null];
+}
+const airText=c=>c.air[1]?usd(c.air[0])+' – '+usd(c.air[1]):'None';
+const flights=w=>'https://www.google.com/travel/flights?q='+encodeURIComponent('Flights from WAS to '+w.to+' on '+w.d+' through '+iso(day(w.d,2)));
+function tag(w,slot){
+ const cap=slot==='a'?500:250,name=slot==='a'?'First booking, $500 off':'Second booking, $250 off';
+ if(!w)return`<article class="tag"><p class="off">${name}</p><h3>No other city matches</h3><p>Widen the choices above, or pick a weekend from the list below.</p></article>`;
+ const c=calc(w,cap);
+ return`<article class="tag"><p class="off">${name}</p><p class="date">${span(w)}</p><h3>${w.city}</h3><p>${w.hotel}</p>
+ <div class="sum"><div><span>Two nights${S.p[w.id]>0?'':', estimate'}</span><span>${usd(c.t)}</span></div><div><span>Credits</span><span>−${usd(c.used)}</span></div><div class="big"><span>You pay the hotel</span><span>${usd(c.left)}</span></div><div><span>${w.drive?w.drive:'Airfare, round trip'}</span><span>${w.drive?'No airfare':airText(c)}</span></div></div>
+ ${c.waste>0?`<p class="off">${usd(c.waste)} of credit left unused. Try a better room.</p>`:''}<p class="small">${w.why}</p>
+ <label for="p${slot}">Chase Travel total for two nights<input id="p${slot}" data-id="${w.id}" inputmode="decimal" placeholder="Type the real price" value="${S.p[w.id]||''}"></label>
+ <div class="acts"><a class="go" href="https://www.chase.com/travel">Open Chase Travel</a>${w.to?`<a class="go" href="${flights(w)}">Check flights</a>`:''}</div></article>`}
+function draw(){
+ for(const k of['mode','when','warm','ppl'])$(k).value=S[k];
+ const [x,y]=best();
+ $('tags').innerHTML=tag(x,'a')+tag(y,'b');
+ if(x&&y){const a=calc(x,500),b=calc(y,250),h=a.left+b.left,lo=a.air[0]+b.air[0],hi=a.air[1]+b.air[1];
+  $('total').textContent=`Both weekends: about ${usd(h)} for hotels after ${usd(a.used+b.used)} in credits`+(hi?`, plus ${usd(lo)} to ${usd(hi)} for flights.`:'.')+(x.d===y.d?' These two are on the same weekend, so change one.':'')}
+ else $('total').textContent='';
+ const L=W.filter(match).sort((p,q)=>calc(p,500).score-calc(q,500).score);
+ $('list').innerHTML=L.map(w=>{const c=calc(w,500),on=w===x||w===y;return`<div class="row${on?' on':''}"><b>${span(w)}</b><div><b>${w.city}</b><p>${w.hotel}</p><p class="small">${w.why}</p></div><div><p class="cost">${usd(c.left)} after $500 off</p><p class="small">${w.drive?w.drive:'Flights '+airText(c)}</p></div><div class="acts"><button data-s="a" data-id="${w.id}" aria-pressed="${w===x}">${w===x?'First ✓':'Use first'}</button><button data-s="b" data-id="${w.id}" aria-pressed="${w===y}">${w===y?'Second ✓':'Use second'}</button></div></div>`}).join('')||'<p>No weekends match. Try “Any month”, or change how you get there.</p>';
+ save();
+}
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('f').addEventListener('change',e=>{S[e.target.id]=e.target.value;S.a=S.b=null;draw()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{s,id}=b.dataset,o=s==='a'?'b':'a';
+ const [x,y]=best(),other=s==='a'?y:x;S[s]=id;S[o]=other&&other.id!==id?other.id:null;draw();$('tags').scrollIntoView({block:'start'})});
+$('tags').addEventListener('change',e=>{const i=e.target.dataset.id;if(!i)return;const[x,y]=best();S.a=x&&x.id;S.b=y&&y.id;
+ const v=parseFloat(e.target.value.replace(/[^\d.]/g,''));if(v>0)S.p[i]=v;else delete S.p[i];draw()});
+$('skip').innerHTML=[['Jan 15 – 18','Martin Luther King Jr. Day'],['Feb 5 – 9','Mardi Gras, New Orleans only'],['Feb 12 – 15','Presidents Day and Valentine’s'],['Mar 26 – 28','Easter'],['May 28 – 31','Memorial Day'],['Jun 18 – 20','Juneteenth'],['Jul 2 – 5','Independence Day'],['Sep 3 – 6','Labor Day'],['Oct 8 – 11','Columbus Day'],['Nov 24 – 28','Thanksgiving']].map(r=>`<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('');
+draw();
+}
+</script>
+</body>
+</html>
