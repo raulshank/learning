@@ -210,15 +210,15 @@ const cap=h=>h.cr===2?500:250;
 const two=h=>S.p[h.id]>0?[S.p[h.id],S.p[h.id]]:h.n.map(v=>v*2);
 const after=(h,c)=>two(h).map(v=>Math.max(0,v-c));
 const score=(h,c=cap(h))=>mid(after(h,c))+Math.max(0,c-mid(two(h)))+mid(h.fare)+(h.drive?60*parseFloat(h.drive.slice(6)):0);
-const flights=(h,s)=>'https://www.google.com/travel/flights?q='+encodeURIComponent(`Flights from ${REG[h.reg][1]} to ${h.to} on ${s} through ${iso(day(s,nights(h)))}`);
+const flights=(h,s)=>`https://www.kayak.com/flights/${REG[h.reg][1]}-${h.to}/${s}/${iso(day(s,nights(h)))}?sort=price_a`;
 const match=h=>h.kind.includes(S.kind)&&(S.reg==='any'||h.reg===S.reg)&&(S.cr==='any'||h.cr===+S.cr)&&(S.when==='any'||(h.fm.length?h.fm:h.d.map(x=>day(x).getMonth()+1)).some(m=>Math.ceil(m/3)===+S.when))&&(S.pay==='any'||after(h,cap(h))[S.pay==='0'?0:1]<=+S.pay);
 const saveBtn=h=>{const on=S.save.includes(h.id);return`<button type="button" data-save="${h.id}" aria-pressed="${on}" aria-label="${on?'Saved':'Save'}, ${h.hotel}">${on?'Saved ✓':'Save'}</button>`};
-// flight links open Google Flights with the route and dates filled in
+// flight links open a KAYAK search: the route and dates are part of the address
 const row=h=>`<article class="row"><div><h3>${h.city}</h3><p>${h.hotel}</p><p class="do">${h.do}</p><span class="badge">The Edit</span>${h.cr===2?'<span class="badge both">Chase Select</span>':''}</div>
 <div><p class="small">${h.drive?'Getting there':'Cheapest month to fly'}</p><p class="month">${h.drive?'No flight':months(h.fm)}</p><p>${h.drive?h.drive:rng(...h.fare)+' per person'}</p></div>
 <div><p class="small">Two nights after $${cap(h)} off</p><p class="month">${rng(...after(h,cap(h)))}</p><p>${rng(...two(h))} before</p>${h.hm.length?`<p class="small">Hotel is cheapest in ${months(h.hm)}</p>`:''}</div>
 ${saveBtn(h)}
-<div class="wide"><p class="small">${h.why}</p>${h.drive?`<span class="small">Try ${h.d.map(s=>span(h,s)).join(' or ')}</span>`:h.d.map(s=>`<a class="fly" href="${flights(h,s)}">Check flights ${span(h,s)}</a>`).join('')}</div></article>`;
+<div class="wide"><p class="small">${h.why}</p>${h.drive?`<span class="small">Try ${h.d.map(s=>span(h,s)).join(' or ')}</span>`:h.d.map(s=>`<a class="fly" href="${flights(h,s)}">Flights on KAYAK, ${span(h,s)}</a>`).join('')}</div></article>`;
 const NONE={'ind beach':'India has no beach hotel in The Edit. The list we found has 13 hotels there, with none in Goa or Kerala.'};
 function draw(){
  $('types').innerHTML=Object.entries(TYPES).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k===S.kind}">${v}<span>${H.filter(h=>h.kind.includes(k)).length} hotels</span></button>`).join('');
