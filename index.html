@@ -74,7 +74,7 @@ ol,ul{margin:0;padding-left:22px}li{margin-bottom:10px;max-width:64ch}
 <h2>Narrow it down, if you like</h2>
 <form id="f">
 <label for="reg">Part of the world<select id="reg"><option value="any">Anywhere</option><option value="us">United States</option><option value="eu">Europe</option><option value="sea">Southeast Asia</option><option value="ind">India</option></select></label>
-<label for="cr">Hotel credit<select id="cr"><option value="any">Any</option><option value="2">Both, $500 off</option><option value="1">Edit only, $250 off</option></select></label>
+<label for="cr">Hotel credit<select id="cr"><option value="any">Any</option><option value="2">Both, $500 off</option><option value="1">The Edit only</option><option value="3">Chase Select only</option></select></label>
 <label for="when">Cheapest to fly in<select id="when"><option value="any">Any month</option><option value="1">Jan to Mar</option><option value="2">Apr to Jun</option><option value="3">Jul to Sep</option><option value="4">Oct to Dec</option></select></label>
 <label for="pay">Hotel after credit<select id="pay"><option value="any">Any price</option><option value="0">Could be free</option><option value="300">$300 or less</option></select></label>
 </form>
@@ -91,8 +91,10 @@ ol,ul{margin:0;padding-left:22px}li{margin-bottom:10px;max-width:64ch}
 <section class="band"><div class="in two">
 <div><h2>Before you pay</h2><ol>
 <li>Search the hotel and dates in <a href="https://www.chase.com/travel">Chase Travel</a>, signed in with the Sapphire Reserve.</li>
+<li>These hotels are a hand-picked set, not every eligible one. Labels change, so check them for your hotel and dates.</li>
 <li>For $500 off, look for both The Edit label and the “eligible for $250 select hotel credit” line. Get the total to $500 or more, with a better room if needed.</li>
 <li>For the last $250, book a separate stay at any hotel in The Edit. One booking earns only one $250 Edit credit.</li>
+<li>A hotel marked Chase Select only takes $250 off. Using it means three bookings for the full $750: that one, plus two in The Edit.</li>
 <li>Book at least two nights. You can stay longer, but the credit does not grow.</li>
 <li>Choose Pay now and charge the card. Pay at hotel earns neither credit, and paying with points lowers the amount that counts.</li>
 <li>Read the cancellation line. If you cancel in 2027, Chase can take the credits back and the 2026 ones can't be reused.</li>
@@ -112,7 +114,7 @@ ol,ul{margin:0;padding-left:22px}li{margin-bottom:10px;max-width:64ch}
 <div><h2>Where the numbers come from</h2><ul>
 <li>Prices are planning estimates from late 2026, not live quotes. A range runs from a low price a tracker found to a usual or higher estimate.</li>
 <li>Hotels and credits: <a href="https://quicktravelguides.com/the-edit-hotel-list/">Quick Travel Guides</a> and Unspent Credits pages for <a href="https://unspentcredits.com/hotels/region/europe/">Europe</a>, <a href="https://unspentcredits.com/hotels/region/asia-pacific/">Asia</a> and <a href="https://unspentcredits.com/hotels/india/">India</a></li>
-<li>Airfare: KAYAK, Momondo, Skyscanner and Google Flights route pages. Fares are round trip per person. Rupee fares were converted at about 91 to the dollar.</li>
+<li>Airfare: KAYAK, Momondo, Skyscanner and Google Flights route pages. Fares are round trip per person. Prices for hotels marked Chase Select only come from KAYAK, Momondo and Hotels.com, and may leave out taxes. Rupee fares were converted at about 91 to the dollar.</li>
 <li>Booking in 2026 for a 2027 stay: <a href="https://thepointsguy.com/news/chase-sapphire-reserve-250-select-hotels-credit-expiring">The Points Guy</a> and <a href="https://www.nerdwallet.com/travel/news/chase-sapphire-reserve-the-edit-hotel-credit">NerdWallet</a></li>
 </ul></div>
 </div></section>
@@ -126,7 +128,7 @@ const $=i=>document.getElementById(i);
 const TYPES={city:'City',beach:'Beach',mtn:'Mountains',hist:'History, food',resort:'Resort, spa'};
 const REG={us:['United States','WAS','Washington DC'],eu:['Europe','WAS','Washington DC'],sea:['Southeast Asia','MAA','Chennai'],ind:['India','MAA','Chennai']};
 const MON=['','January','February','March','April','May','June','July','August','September','October','November','December'];
-// key: region, credits (2 = Edit + Select, 1 = Edit only), kinds, city, hotel, airport (or driving time), [low, high] nightly with fees, cheapest hotel months, cheapest months to fly, round-trip fare, Fridays to try, things to do, note
+// key: region, credits (2 = Edit + Select, 1 = Edit only, 3 = Select only), kinds, city, hotel, airport (or driving time), [low, high] nightly with fees, cheapest hotel months, cheapest months to fly, round-trip fare, Fridays to try, things to do, note
 const H=Object.entries({
 savannah:['us',2,'hist','Savannah, Georgia','Kimpton Brice Hotel','SAV',[209,368],[1],[7,8],[229,296],['2027-01-22','2027-01-29','2027-07-23'],'Historic squares, riverfront, Southern food','January has the lowest hotel prices and mild weather. July and August are hot and humid.'],
 hhead:['us',2,'beach resort','Hilton Head, South Carolina','Omni Hilton Head Oceanfront Resort','SAV',[334,353],[1],[7,8],[229,296],['2027-01-29','2027-02-26'],'Quiet winter beach, bike paths, golf','These are winter prices, when it is too cool to swim. July is about $695 a night. You will want a car.'],
@@ -148,9 +150,23 @@ clt:['us',2,'city','Charlotte, North Carolina','Kimpton Tryon Park Hotel','CLT',
 indy:['us',2,'city','Indianapolis, Indiana','InterContinental Indianapolis','IND',[326,326],[],[1,2],[175,339],['2027-01-22'],'Museums, canal walk','The hotel’s usual price.'],
 sat:['us',2,'city hist','San Antonio, Texas','InterContinental San Antonio Riverwalk','SAT',[178,261],[1],[1],[185,333],['2027-01-22'],'River Walk, the Alamo, historic missions','Mild in January.'],
 dal:['us',2,'city','Dallas, Texas','Virgin Hotels Dallas','DFW',[311,363],[12,1],[1,2],[185,317],['2027-01-22'],'Art, food, live music','January and February have the lowest fares.'],
+claret:['us',2,'city','Denver, Colorado','Kimpton Claret Hotel','DEN',[216,331],[],[2],[231,342],['2027-02-05','2027-02-26'],'Food, breweries, museums, day trips to the foothills','In the Denver Tech Center, south of downtown, with light rail nearby. Two nights may cost less than $500, so look at better rooms.'],
+bed:['us',2,'mtn resort hist','Bedford, Pennsylvania','Omni Bedford Springs Resort','About 2.5 hours by car',[254,319],[1],[],[0,0],['2027-01-29','2027-02-26'],'Historic spring-fed pool, spa, Allegheny trails','January is the cheapest month. October averages $543 a night. Expect a resort fee.'],
+nash:['us',2,'city hist','Nashville, Tennessee','Virgin Hotels Nashville','BNA',[267,398],[7,1],[1],[322,332],['2027-01-22'],'Live music, food, rooftop pool','January is among the cheapest months for both the hotel and the flight.'],
+jour:['us',2,'city','Milwaukee, Wisconsin','Kimpton Journeyman Hotel','MKE',[235,306],[],[1],[195,335],['2027-01-29'],'Third Ward food, breweries, art museum','Very cold in January. One KAYAK page says October is the cheapest month to fly.'],
+amel:['us',2,'beach resort','Amelia Island, Florida','Omni Amelia Island Resort','JAX',[440,458],[],[1],[269,295],['2027-01-29'],'Wide beach, golf, historic Fernandina Beach','Fly to Jacksonville, then drive about 45 minutes. Too cool to swim in January.'],
+sand:['us',1,'beach resort','Duck, North Carolina','The Sanderling','About 5 hours by car',[212,555],[1],[],[0,0],['2027-01-29'],'Outer Banks beach walks, spa, sound views','Quiet and windy in winter. Summer prices are far higher.'],
+tides:['us',1,'resort','Irvington, Virginia','The Tides Inn','About 3 hours by car',[280,509],[12,1],[],[0,0],['2027-01-29','2027-12-03'],'Chesapeake waterfront, oysters, kayaking, spa','The $280 low was for the first weekend of January. December is Virginia’s cheapest month.'],
+gbl:['us',1,'mtn hist','Asheville, North Carolina','Grand Bohemian Lodge','AVL',[270,785],[1],[12],[205,435],['2027-01-29'],'Biltmore Estate, Blue Ridge Parkway, breweries','Trackers disagree widely, so check the price first.'],
+phl:['us',1,'city hist','Philadelphia, Pennsylvania','Loews Philadelphia Hotel','About 3 hours by car',[304,345],[],[],[0,0],['2027-01-29','2027-02-26'],'Independence Hall, museums, food markets','Easy by train too.'],
+rally:['us',1,'city','Denver, Colorado','The Rally Hotel at McGregor Square','DEN',[386,399],[11],[2],[231,342],['2027-02-05'],'Downtown food and bars, Union Station','Winter medians. November is the lowest, at $355 a night.'],
+rich:['us',3,'hist city','Richmond, Virginia','Omni Richmond Hotel','About 2 hours by car',[155,207],[12],[],[0,0],['2027-01-29','2027-12-03'],'Canal walk, Virginia Museum of Fine Arts, food','December averages $207 a night. October is the priciest month.'],
+grove:['us',3,'mtn resort','Asheville, North Carolina','The Omni Grove Park Inn & Spa','AVL',[260,398],[1,2],[12],[205,435],['2027-01-29','2027-12-03'],'Grotto spa, mountain sunsets, Biltmore Estate','January averages $398 a night, and October $653. Expect a resort fee.'],
 fair:['us',1,'city','Dallas, Texas','Fairmont Dallas','DFW',[197,234],[],[1,2],[185,317],['2027-01-29'],'Arts District museums, food','A low-cost use of the last $250.'],
 
 lis:['eu',2,'city hist','Lisbon, Portugal','InterContinental Lisbon','LIS',[206,288],[1],[1],[540,760],['2027-01-22'],'Tiled old quarters, trams, seafood, day trip to Sintra','January is cool and can be rainy. May is the priciest month.'],
+cor:['eu',1,'city','Lisbon, Portugal','Corinthia Lisbon','LIS',[246,246],[],[1],[540,760],['2027-01-22'],'Large spa, city views, old quarters by metro','One estimate only.'],
+vie:['eu',3,'city hist','Vienna, Austria','InterContinental Vienna','VIE',[165,319],[2],[2,1],[602,690],['2027-02-19'],'Palaces, concerts, coffee houses, museums','February is the cheapest month for both the hotel and the flight. December is the priciest.'],
 tiv:['eu',2,'city hist','Lisbon, Portugal','Tivoli Avenida Liberdade','LIS',[282,282],[],[1],[540,760],['2027-01-29'],'Rooftop bar, old quarters, seafood','One estimate only. No monthly prices found.'],
 alg:['eu',2,'beach resort','Albufeira, Algarve, Portugal','Kimpton Atlântico Algarve','FAO',[185,289],[12,1],[1,11],[540,880],['2027-01-29'],'Cliff walks, quiet beaches, golf','Sunny and cool in winter, not swimming weather. A tracker found $185 a night in early February.'],
 viv:['eu',2,'city','Barcelona, Spain','Kimpton Vividora','BCN',[243,376],[1],[1],[640,657],['2027-01-22'],'Gothic Quarter, Gaudí, tapas','June is the priciest month, at about $493 a night.'],
@@ -178,10 +194,17 @@ orch:['sea',2,'city','Singapore','Pan Pacific Orchard','SIN',[327,388],[4],[3],[
 kul:['sea',1,'city','Kuala Lumpur, Malaysia','Four Seasons Kuala Lumpur','KUL',[322,383],[3],[3],[198,225],['2027-03-05'],'Petronas Towers, street food, Batu Caves','March is cheapest for both the hotel and the flight.'],
 hoi:['sea',2,'hist beach','Hoi An, Vietnam','Moire Hoi An, Vignette Collection','DAD',[208,340],[9],[11,10],[255,410],['2027-02-19'],'Lantern-lit old town, tailors, beach nearby','October and November flights are cheapest, but that is storm season. February is drier. Trackers disagree on the select credit, so check both labels.'],
 hal:['sea',2,'beach resort','Ha Long, Vietnam','InterContinental Halong Bay','HAN',[149,246],[9],[3,2],[235,415],['2027-03-05'],'Bay cruises, limestone islands, caves','Fly to Hanoi, then about 2 to 3 hours by road. March can be misty.'],
+pat:['sea',2,'beach resort','Pattaya, Thailand','InterContinental Pattaya Resort','BKK',[138,180],[6,9],[2,3],[198,267],['2027-02-19'],'Clifftop pools, small private beach, islands','Fly to Bangkok, then drive about 2 hours. Two nights cost less than $500, so book a better room.'],
+khao:['sea',3,'mtn resort','Khao Yai, Thailand','InterContinental Khao Yai Resort','BKK',[268,268],[],[2,3],[198,267],['2027-02-19'],'National park, waterfalls, wild elephants, vineyards','Fly to Bangkok, then drive about 3 hours. One sample price only.'],
+kli:['sea',3,'city','Kuala Lumpur, Malaysia','InterContinental Kuala Lumpur','KUL',[135,173],[3],[3],[198,225],['2027-03-12'],'Petronas Towers, street food, Batu Caves','March is cheapest for both the hotel and the flight.'],
+indb:['sea',3,'beach resort','Seminyak, Bali, Indonesia','Hotel Indigo Bali Seminyak Beach','DPS',[192,275],[11],[3,11],[234,270],['2027-03-19'],'Sunset beach, shops, restaurants','Both months are in the rainy season, with showers most days.'],
+icba:['sea',3,'beach resort','Jimbaran, Bali, Indonesia','InterContinental Bali Resort','DPS',[144,149],[],[3,11],[234,270],['2027-03-19'],'Long calm beach, large pools, seafood grills','From a few sample dates only, so expect more. Both months are in the rainy season.'],
 apur:['sea',1,'beach resort','Nusa Dua, Bali, Indonesia','The Apurva Kempinski','DPS',[279,292],[],[3,11],[234,270],['2027-03-19'],'Cliffside pools, beach, temple visits','Both months are in the rainy season, with showers most days.'],
 jimb:['sea',1,'beach','Jimbaran, Bali, Indonesia','Jimbaran Puri, a Belmond Hotel','DPS',[310,317],[],[3,11],[234,270],['2027-03-19'],'Beachfront cottages, seafood on the sand','Both months are in the rainy season, with showers most days.'],
 como:['sea',1,'mtn resort','Ubud, Bali, Indonesia','COMO Shambhala Estate','DPS',[754,754],[],[3,11],[234,270],['2027-03-19'],'Jungle hills, river valley, yoga and spa','A splurge. Green hills rather than high mountains.'],
 
+maha:['ind',3,'beach resort hist','Mahabalipuram, near Chennai','InterContinental Chennai Mahabalipuram Resort','About 1 hour by car from Chennai',[136,206],[5,10],[],[0,0],['2027-02-19','2027-03-05'],'Beachfront pools, carved shore temples, seafood','February is dry and pleasant. May is very hot, and October to December brings the monsoon.'],
+goa:['ind',3,'beach resort','Goa, India','Holiday Inn Resort Goa','GOI',[101,211],[9],[6],[87,99],['2027-02-19'],'Quiet South Goa beach, pool, seafood shacks','June and September are cheapest but in the monsoon. Try February for sun, at a higher fare.'],
 taj:['ind',1,'city hist','New Delhi','Taj Mahal, New Delhi','DEL',[170,365],[6,5],[3],[131,158],['2027-03-05'],'Old Delhi food walks, Humayun’s Tomb, day trip to Agra','June is the cheapest hotel month but extremely hot. February is the priciest, at about $845 a night.'],
 obd:['ind',1,'city hist','New Delhi','The Oberoi, New Delhi','DEL',[214,381],[],[3],[131,158],['2027-03-12'],'Golf course views, Old Delhi, day trip to Agra','Spring is pleasant before the heat of April.'],
 leela:['ind',1,'city','New Delhi','The Leela Palace New Delhi','DEL',[232,483],[],[3],[131,158],['2027-03-12'],'Rooftop pool, food, monuments','Spring is pleasant before the heat of April.'],
@@ -227,12 +250,12 @@ const flights=(h,s)=>`https://www.kayak.com/flights/${REG[h.reg][1]}-${h.to}/${s
 const match=h=>h.kind.includes(S.kind)&&(S.reg==='any'||h.reg===S.reg)&&(S.cr==='any'||h.cr===+S.cr)&&(S.when==='any'||(h.fm.length?h.fm:h.d.map(x=>day(x).getMonth()+1)).some(m=>Math.ceil(m/3)===+S.when))&&(S.pay==='any'||after(h,cap(h))[S.pay==='0'?0:1]<=+S.pay);
 const saveBtn=h=>{const on=mine().includes(h.id);return`<button type="button" data-save="${h.id}" aria-pressed="${on}" aria-label="${on?'Saved':'Save'}, ${h.hotel}">${on?'Saved ✓':'Save'}</button>`};
 // flight links open a KAYAK search: the route and dates are part of the address
-const row=h=>`<article class="row"><div><h3>${h.city}</h3><p>${h.hotel}</p><p class="do">${h.do}</p><span class="badge">The Edit</span>${h.cr===2?'<span class="badge both">Chase Select</span>':''}${who(h.id)?`<p class="small who">${who(h.id)}</p>`:''}</div>
-<div><p class="small">${h.drive?'Getting there':'Cheapest month to fly'}</p><p class="month">${h.drive?'No flight':months(h.fm)}</p><p>${h.drive?h.drive:rng(...h.fare)+' per person'}</p></div>
+const row=h=>`<article class="row"><div><h3>${h.city}</h3><p>${h.hotel}</p><p class="do">${h.do}</p>${h.cr<3?'<span class="badge">The Edit</span>':''}${h.cr>1?'<span class="badge both">Chase Select</span>':''}${who(h.id)?`<p class="small who">${who(h.id)}</p>`:''}</div>
+<div><p class="small">${h.drive?'Getting there':'Cheapest month to fly'}</p><p class="month">${h.drive?'By car':months(h.fm)}</p><p>${h.drive?h.drive:rng(...h.fare)+' per person'}</p></div>
 <div><p class="small">Two nights after $${cap(h)} off</p><p class="month">${rng(...after(h,cap(h)))}</p><p>${rng(...two(h))} before</p>${h.hm.length?`<p class="small">Hotel is cheapest in ${months(h.hm)}</p>`:''}</div>
 ${saveBtn(h)}
 <div class="wide"><p class="small">${h.why}</p>${h.drive?`<span class="small">Try ${h.d.map(s=>span(h,s)).join(' or ')}</span>`:h.d.map(s=>`<a class="fly" href="${flights(h,s)}">Flights on KAYAK, ${span(h,s)}</a>`).join('')}</div></article>`;
-const NONE={'ind beach':'India has no beach hotel in The Edit. The list we found has 13 hotels there, with none in Goa or Kerala.'};
+const NONE={'ind beach':'India has no beach hotel in The Edit. For Goa, or the coast near Chennai, set Hotel credit to Chase Select only.'};
 function draw(){
  $('types').innerHTML=Object.entries(TYPES).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k===S.kind}">${v}<span>${H.filter(h=>h.kind.includes(k)).length} hotels</span></button>`).join('');
  for(const k of['reg','cr','when','pay'])$(k).value=S[k];
@@ -246,16 +269,26 @@ function draw(){
  }
  shortlist();keep();
 }
-function plan(L){let r=null;for(const x of L)if(x.cr===2)for(const y of L)if(x!==y){const s=score(x,500)+score(y,250);if(!r||s<r.s)r={x,y,s}}return r}
-const tag=(h,c)=>`<article class="tag"><p class="off">${c===500?'First booking, $500 off':'Second booking, $250 off'}</p><h3>${h.city}</h3><p>${h.hotel}</p><div class="sum"><div><span>Two nights${real(h.id)?'':', estimate'}</span><span>${rng(...two(h))}</span></div><div class="big"><span>You pay the hotel</span><span>${rng(...after(h,c))}</span></div><div><span>${h.drive?h.drive:'Flight from '+REG[h.reg][2]}</span><span>${h.drive?'No airfare':rng(...h.fare)}</span></div></div>${two(h)[0]<c?`<p class="small">Up to ${usd(c-two(h)[0])} of credit could go unused. Try a better room.</p>`:''}<a class="go" href="https://www.chase.com/travel">Open Chase Travel</a></article>`;
+// The $750 is two Edit credits (one per stay) and one Select credit. Try every split of up to three saved hotels:
+// use the most credit first, then take the lowest cost.
+function plan(L){let r=null;
+ const go=(i,edit,sel,got)=>{
+  if(got.length){const c=got.reduce((n,g)=>n+g.c,0),s=got.reduce((n,g)=>n+score(g.h,g.c),0);if(!r||c>r.c||(c===r.c&&s<r.s))r={c,s,got:[...got]}}
+  for(let k=i;k<L.length;k++){const h=L[k];
+   if(h.cr===2&&edit&&sel)go(k+1,edit-1,0,[...got,{h,c:500,t:'both credits'}]);
+   if(h.cr<3&&edit)go(k+1,edit-1,sel,[...got,{h,c:250,t:'Edit credit'}]);
+   if(h.cr>1&&sel)go(k+1,edit,0,[...got,{h,c:250,t:'Select credit'}])}};
+ go(0,2,1,[]);if(r)r.got.sort((a,b)=>b.c-a.c);return r}
+const tag=({h,c,t},n)=>`<article class="tag"><p class="off">${['First','Second','Third'][n]} booking, $${c} off</p><p class="small">${t==='both credits'?'Uses both credits':'Uses the '+t}</p><h3>${h.city}</h3><p>${h.hotel}</p><div class="sum"><div><span>Two nights${real(h.id)?'':', estimate'}</span><span>${rng(...two(h))}</span></div><div class="big"><span>You pay the hotel</span><span>${rng(...after(h,c))}</span></div><div><span>${h.drive?h.drive:'Flight from '+REG[h.reg][2]}</span><span>${h.drive?'No airfare':rng(...h.fare)}</span></div></div>${two(h)[0]<c?`<p class="small">Up to ${usd(c-two(h)[0])} of credit could go unused. Try a better room.</p>`:''}<a class="go" href="https://www.chase.com/travel">Open Chase Travel</a></article>`;
+const missing=r=>{const e=r.got.filter(g=>g.t!=='Select credit').length,s=r.got.some(g=>g.t!=='Edit credit');return[!s?'one marked Chase Select':'',e<2?(e?'one more marked The Edit':'two marked The Edit'):''].filter(Boolean).join(' and ')};
 const STATE={local:'This list is saved in this browser only. To see the shared one, sign in to Claude with the invited account.',wait:'Connecting to the shared list…',slow:'The shared list can’t be reached yet. Still trying.',ok:'This list is shared. Changes show up for everyone right away.',ro:'You can see this shared list but not change it. Ask the person who invited you to make you an Editor.',lost:'The connection to the shared list ended. Reload the page to reconnect.'};
 function shortlist(){
  const L=saved().map(i=>H.find(h=>h.id===i)),r=plan(L),my=mine(),ex=extra().length,st=STATE[LIVE.ro&&LIVE.state==='ok'?'ro':LIVE.state];
  if($('state').textContent!==st)$('state').textContent=st;
  $('jump').hidden=!L.length||seen;$('jump').textContent=`Shortlist (${L.length})`;
- $('saved').innerHTML=(ex?`<div class="acts" style="margin:0 0 16px"><button type="button" id="merge">Add ${ex} hotel${ex>1?'s':''} saved only in this browser</button></div>`:'')+(!L.length?'<p>Tap Save on any hotel. With two saved, the best way to split the $750 appears here.</p>':
- `<p>${r?'The cheapest way to use the $750 from the saved hotels:':L.length<2?'Save one more hotel to see how to split the $750.':'Save at least one hotel marked Chase Select. Only those take $500 off.'}</p>
- ${r?`<div class="tags">${tag(r.x,500)}${tag(r.y,250)}</div>`:''}
+ $('saved').innerHTML=(ex?`<div class="acts" style="margin:0 0 16px"><button type="button" id="merge">Add ${ex} hotel${ex>1?'s':''} saved only in this browser</button></div>`:'')+(!L.length?'<p>Tap Save on any hotel. The best way to split the $750 appears here.</p>':
+ `<p>${r.c===750?'The cheapest way to use the $750 from the saved hotels:':`These use $${r.c} of the $750. To use the rest, save ${missing(r)}.`}</p>
+ <div class="tags">${r.got.map(tag).join('')}</div>
  <div style="margin-top:24px">${L.map(h=>{const on=my.includes(h.id);return`<div class="item"><div><b>${h.city}</b><p>${h.hotel}. ${h.drive?h.drive:'Cheapest to fly in '+months(h.fm)}.</p>${who(h.id)?`<p>${who(h.id)}</p>`:''}</div><label for="p-${h.id}">Real two-night price<input id="p-${h.id}" data-p="${h.id}" inputmode="decimal" placeholder="From Chase Travel" value="${real(h.id)||''}"${LIVE.ro?' readonly':''}></label><button type="button" data-save="${h.id}" aria-label="${on?'Remove':'I like it too'}, ${h.hotel}">${on?'Remove':'Like it too'}</button></div>`}).join('')}</div>
  <div class="acts"><button type="button" class="go" id="copy">Copy shortlist as text</button></div><p id="said" role="status" style="margin-top:10px"></p><textarea id="copytext" aria-label="Shortlist text" readonly hidden></textarea>`);
 }
