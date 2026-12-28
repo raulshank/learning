@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Hotel credit trips</title>
-<meta name="claude:search" content="A shareable trip planner for spending $750 of expiring Sapphire Reserve hotel credits on stays in 2027. Choose city, beach, mountains, history or resort, then see hotels in The Edit and Chase Select across the US, Europe, Southeast Asia and India, with the cheapest month to fly from Washington DC or Chennai, the hotel cost after credits, and a shortlist to copy and send. Teal page with motel key tags. Also a travel wish list and hotel credit calculator.">
+<meta name="claude:search" content="A shareable trip planner for spending $750 of expiring Sapphire Reserve hotel credits on stays in 2027. Choose city, beach, mountains, history or resort, then see hotels in The Edit and Chase Select across the US, Europe, Southeast Asia and India, with the cheapest month to fly from Washington DC or Chennai, the hotel cost after credits, and a live shortlist two people build together. Teal page with motel key tags. Also a travel wish list and hotel credit calculator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
 <style>
@@ -53,6 +53,8 @@ button,.go{display:inline-flex;align-items:center;justify-content:center;min-hei
 @media(max-width:820px){.types{grid-template-columns:1fr 1fr}.types button:last-child{grid-column:1/-1}.row{grid-template-columns:1fr 1fr}.row>div:first-child{grid-column:1/-1}.row>button{grid-column:1/-1}.item{grid-template-columns:1fr auto}.item>div{grid-column:1/-1}}
 .jump{position:fixed;right:16px;bottom:16px;z-index:5;box-shadow:0 4px 16px #0005}
 #copytext{width:100%;height:150px;padding:12px;margin-top:12px;font:16px Rubik,system-ui,sans-serif;border-radius:10px;color:var(--ink);background:var(--tag)}
+.toast{position:fixed;left:16px;right:16px;bottom:72px;z-index:6;margin:auto;max-width:460px;padding:12px 16px;border-radius:10px;background:var(--ink);color:var(--bg);box-shadow:0 4px 16px #0005}
+.who{color:var(--hot);font-weight:500}
 [hidden]{display:none!important}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:36px}
 ol,ul{margin:0;padding-left:22px}li{margin-bottom:10px;max-width:64ch}
@@ -63,7 +65,7 @@ ol,ul{margin:0;padding-left:22px}li{margin-bottom:10px;max-width:64ch}
 <body>
 <header class="band pool"><div class="in">
 <h1>Choose a kind of place, then see the cheapest month to fly</h1>
-<p>We have $750 in hotel credits to use. To be safe, book by December 28, 2026. The credits end on December 31. Stay any time in 2027. Save the places you like, then copy your shortlist and send it.</p>
+<p>We have $750 in hotel credits to use. To be safe, book by December 28, 2026. The credits end on December 31. Stay any time in 2027. Save the places you like, and everyone invited to this page sees the same shortlist.</p>
 <div class="types" id="types" role="group" aria-label="Kind of place"></div>
 </div></header>
 
@@ -81,7 +83,8 @@ ol,ul{margin:0;padding-left:22px}li{margin-bottom:10px;max-width:64ch}
 </div></section>
 
 <section class="band pool" id="short"><div class="in">
-<h2>Your shortlist</h2>
+<h2>Our shortlist</h2>
+<p id="state" role="status"></p>
 <div id="saved"></div>
 </div></section>
 
@@ -115,6 +118,7 @@ ol,ul{margin:0;padding-left:22px}li{margin-bottom:10px;max-width:64ch}
 </div></section>
 </main>
 <a class="go jump" id="jump" href="#short" hidden></a>
+<p class="toast" id="toast" role="alert" hidden></p>
 
 <script>
 {
@@ -206,15 +210,24 @@ try{const o=JSON.parse(localStorage.getItem(KEY));if(o)Object.assign(S,o);
  else{const old=(JSON.parse(localStorage.getItem('credit-weekends-1'))||{}).p||{};for(const k in old)S.p[k.replace(/\d{4}-.*$/,'')]=old[k]}}catch(e){}
 S.save=(S.save||[]).filter(i=>H.some(h=>h.id===i));S.p=S.p||{};if(!TYPES[S.kind])S.kind='';
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// The shared list. One document per person per hotel: picks/<hotel>~<person> {hotel, by, at}. Real prices: prices/<hotel> {price}.
+// Until it connects, or for someone not signed in, picks stay in this browser (S.save and S.p).
+const LIVE={on:false,ready:false,ro:false,me:'',state:'local',picks:[],prices:{},names:{}};
+const mine=()=>LIVE.on?LIVE.picks.filter(p=>p.by===LIVE.me).map(p=>p.hotel):S.save;
+const saved=()=>LIVE.on?[...new Set(LIVE.picks.map(p=>p.hotel))]:S.save;
+const real=id=>(LIVE.on?LIVE.prices[id]:S.p[id])||0;
+const extra=()=>LIVE.on&&LIVE.ready&&!LIVE.ro?S.save.filter(i=>!mine().includes(i)):[];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const who=id=>{if(!LIVE.on)return'';const l=LIVE.picks.filter(p=>p.hotel===id).map(p=>p.by===LIVE.me?'you':esc(LIVE.names[p.by]||'someone else')).sort((a,b)=>(b==='you')-(a==='you'));return l.length?'Saved by '+l.join(' and '):''};
 const cap=h=>h.cr===2?500:250;
-const two=h=>S.p[h.id]>0?[S.p[h.id],S.p[h.id]]:h.n.map(v=>v*2);
+const two=h=>real(h.id)?[real(h.id),real(h.id)]:h.n.map(v=>v*2);
 const after=(h,c)=>two(h).map(v=>Math.max(0,v-c));
 const score=(h,c=cap(h))=>mid(after(h,c))+Math.max(0,c-mid(two(h)))+mid(h.fare)+(h.drive?60*parseFloat(h.drive.slice(6)):0);
 const flights=(h,s)=>`https://www.kayak.com/flights/${REG[h.reg][1]}-${h.to}/${s}/${iso(day(s,nights(h)))}?sort=price_a`;
 const match=h=>h.kind.includes(S.kind)&&(S.reg==='any'||h.reg===S.reg)&&(S.cr==='any'||h.cr===+S.cr)&&(S.when==='any'||(h.fm.length?h.fm:h.d.map(x=>day(x).getMonth()+1)).some(m=>Math.ceil(m/3)===+S.when))&&(S.pay==='any'||after(h,cap(h))[S.pay==='0'?0:1]<=+S.pay);
-const saveBtn=h=>{const on=S.save.includes(h.id);return`<button type="button" data-save="${h.id}" aria-pressed="${on}" aria-label="${on?'Saved':'Save'}, ${h.hotel}">${on?'Saved ✓':'Save'}</button>`};
+const saveBtn=h=>{const on=mine().includes(h.id);return`<button type="button" data-save="${h.id}" aria-pressed="${on}" aria-label="${on?'Saved':'Save'}, ${h.hotel}">${on?'Saved ✓':'Save'}</button>`};
 // flight links open a KAYAK search: the route and dates are part of the address
-const row=h=>`<article class="row"><div><h3>${h.city}</h3><p>${h.hotel}</p><p class="do">${h.do}</p><span class="badge">The Edit</span>${h.cr===2?'<span class="badge both">Chase Select</span>':''}</div>
+const row=h=>`<article class="row"><div><h3>${h.city}</h3><p>${h.hotel}</p><p class="do">${h.do}</p><span class="badge">The Edit</span>${h.cr===2?'<span class="badge both">Chase Select</span>':''}${who(h.id)?`<p class="small who">${who(h.id)}</p>`:''}</div>
 <div><p class="small">${h.drive?'Getting there':'Cheapest month to fly'}</p><p class="month">${h.drive?'No flight':months(h.fm)}</p><p>${h.drive?h.drive:rng(...h.fare)+' per person'}</p></div>
 <div><p class="small">Two nights after $${cap(h)} off</p><p class="month">${rng(...after(h,cap(h)))}</p><p>${rng(...two(h))} before</p>${h.hm.length?`<p class="small">Hotel is cheapest in ${months(h.hm)}</p>`:''}</div>
 ${saveBtn(h)}
@@ -223,42 +236,83 @@ const NONE={'ind beach':'India has no beach hotel in The Edit. The list we found
 function draw(){
  $('types').innerHTML=Object.entries(TYPES).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k===S.kind}">${v}<span>${H.filter(h=>h.kind.includes(k)).length} hotels</span></button>`).join('');
  for(const k of['reg','cr','when','pay'])$(k).value=S[k];
- $('results').hidden=!S.kind;$('short').hidden=!S.kind&&!S.save.length;
+ $('results').hidden=!S.kind;$('short').hidden=!S.kind&&!saved().length;
  if(S.kind){
   const L=H.filter(match).sort((a,b)=>score(a)-score(b));
   const best=['WAS','MAA'].map(o=>L.filter(h=>h.to&&REG[h.reg][1]===o).sort((a,b)=>mid(a.fare)-mid(b.fare))[0]).filter(Boolean);
-  $('answer').innerHTML=(L.length?[`${L.length} hotel${L.length>1?'s':''} match${L.length>1?'':'es'}.`,...best.map(h=>`Lowest fare from ${REG[h.reg][2]}: ${h.city.split(',')[0]} in ${months(h.fm)}, ${rng(...h.fare)}.`)]:[NONE[S.reg+' '+S.kind]||'No hotels match. Set one of the filters back to any.']).map(t=>`<p>${t}</p>`).join('');
+  const say=(L.length?[`${L.length} hotel${L.length>1?'s':''} match${L.length>1?'':'es'}.`,...best.map(h=>`Lowest fare from ${REG[h.reg][2]}: ${h.city.split(',')[0]} in ${months(h.fm)}, ${rng(...h.fare)}.`)]:[NONE[S.reg+' '+S.kind]||'No hotels match. Set one of the filters back to any.']).map(t=>`<p>${t}</p>`).join('');if($('answer').dataset.t!==say){$('answer').dataset.t=say;$('answer').innerHTML=say}
   $('list').innerHTML=Object.entries(REG).map(([r,[name,,from]])=>{const g=L.filter(h=>h.reg===r),none=S.reg==='any'&&NONE[r+' '+S.kind];
    return g.length?`<section class="group"><h2>${name}</h2><p>Flights from ${from}. Best value first.</p>${g.map(row).join('')}</section>`:none?`<section class="group"><h2>${name}</h2><p>${none}</p></section>`:''}).join('');
  }
  shortlist();keep();
 }
 function plan(L){let r=null;for(const x of L)if(x.cr===2)for(const y of L)if(x!==y){const s=score(x,500)+score(y,250);if(!r||s<r.s)r={x,y,s}}return r}
-const tag=(h,c)=>`<article class="tag"><p class="off">${c===500?'First booking, $500 off':'Second booking, $250 off'}</p><h3>${h.city}</h3><p>${h.hotel}</p><div class="sum"><div><span>Two nights${S.p[h.id]>0?'':', estimate'}</span><span>${rng(...two(h))}</span></div><div class="big"><span>You pay the hotel</span><span>${rng(...after(h,c))}</span></div><div><span>${h.drive?h.drive:'Flight from '+REG[h.reg][2]}</span><span>${h.drive?'No airfare':rng(...h.fare)}</span></div></div>${two(h)[0]<c?`<p class="small">Up to ${usd(c-two(h)[0])} of credit could go unused. Try a better room.</p>`:''}<a class="go" href="https://www.chase.com/travel">Open Chase Travel</a></article>`;
+const tag=(h,c)=>`<article class="tag"><p class="off">${c===500?'First booking, $500 off':'Second booking, $250 off'}</p><h3>${h.city}</h3><p>${h.hotel}</p><div class="sum"><div><span>Two nights${real(h.id)?'':', estimate'}</span><span>${rng(...two(h))}</span></div><div class="big"><span>You pay the hotel</span><span>${rng(...after(h,c))}</span></div><div><span>${h.drive?h.drive:'Flight from '+REG[h.reg][2]}</span><span>${h.drive?'No airfare':rng(...h.fare)}</span></div></div>${two(h)[0]<c?`<p class="small">Up to ${usd(c-two(h)[0])} of credit could go unused. Try a better room.</p>`:''}<a class="go" href="https://www.chase.com/travel">Open Chase Travel</a></article>`;
+const STATE={local:'This list is saved in this browser only. To see the shared one, sign in to Claude with the invited account.',wait:'Connecting to the shared list…',slow:'The shared list can’t be reached yet. Still trying.',ok:'This list is shared. Changes show up for everyone right away.',ro:'You can see this shared list but not change it. Ask the person who invited you to make you an Editor.',lost:'The connection to the shared list ended. Reload the page to reconnect.'};
 function shortlist(){
- const L=S.save.map(i=>H.find(h=>h.id===i)),r=plan(L);
+ const L=saved().map(i=>H.find(h=>h.id===i)),r=plan(L),my=mine(),ex=extra().length,st=STATE[LIVE.ro&&LIVE.state==='ok'?'ro':LIVE.state];
+ if($('state').textContent!==st)$('state').textContent=st;
  $('jump').hidden=!L.length||seen;$('jump').textContent=`Shortlist (${L.length})`;
- $('saved').innerHTML=!L.length?'<p>Tap Save on any hotel. With two saved, the best way to split the $750 appears here.</p>':
- `<p>${r?'The cheapest way to use the $750 from your saved hotels:':L.length<2?'Save one more hotel to see how to split the $750.':'Save at least one hotel marked Chase Select. Only those take $500 off.'}</p>
+ $('saved').innerHTML=(ex?`<div class="acts" style="margin:0 0 16px"><button type="button" id="merge">Add ${ex} hotel${ex>1?'s':''} saved only in this browser</button></div>`:'')+(!L.length?'<p>Tap Save on any hotel. With two saved, the best way to split the $750 appears here.</p>':
+ `<p>${r?'The cheapest way to use the $750 from the saved hotels:':L.length<2?'Save one more hotel to see how to split the $750.':'Save at least one hotel marked Chase Select. Only those take $500 off.'}</p>
  ${r?`<div class="tags">${tag(r.x,500)}${tag(r.y,250)}</div>`:''}
- <div style="margin-top:24px">${L.map(h=>`<div class="item"><div><b>${h.city}</b><p>${h.hotel}. ${h.drive?h.drive:'Cheapest to fly in '+months(h.fm)}.</p></div><label for="p-${h.id}">Real two-night price<input id="p-${h.id}" data-p="${h.id}" inputmode="decimal" placeholder="From Chase Travel" value="${S.p[h.id]||''}"></label><button type="button" data-save="${h.id}" aria-label="Remove ${h.hotel}">Remove</button></div>`).join('')}</div>
- <div class="acts"><button type="button" class="go" id="copy">Copy shortlist to send</button></div><p id="said" role="status" style="margin-top:10px"></p><textarea id="copytext" aria-label="Shortlist text" readonly hidden></textarea>`;
+ <div style="margin-top:24px">${L.map(h=>{const on=my.includes(h.id);return`<div class="item"><div><b>${h.city}</b><p>${h.hotel}. ${h.drive?h.drive:'Cheapest to fly in '+months(h.fm)}.</p>${who(h.id)?`<p>${who(h.id)}</p>`:''}</div><label for="p-${h.id}">Real two-night price<input id="p-${h.id}" data-p="${h.id}" inputmode="decimal" placeholder="From Chase Travel" value="${real(h.id)||''}"${LIVE.ro?' readonly':''}></label><button type="button" data-save="${h.id}" aria-label="${on?'Remove':'I like it too'}, ${h.hotel}">${on?'Remove':'Like it too'}</button></div>`}).join('')}</div>
+ <div class="acts"><button type="button" class="go" id="copy">Copy shortlist as text</button></div><p id="said" role="status" style="margin-top:10px"></p><textarea id="copytext" aria-label="Shortlist text" readonly hidden></textarea>`);
 }
-const message=()=>['My hotel shortlist:',...S.save.map((i,n)=>{const h=H.find(x=>x.id===i);return`${n+1}. ${h.city}: ${h.hotel}. ${h.drive?h.drive:`Cheapest to fly in ${months(h.fm)}, ${rng(...h.fare)} per person from ${REG[h.reg][2]}`}. Two nights after $${cap(h)} off: ${rng(...after(h,cap(h)))}.`})].join('\n');
+// redraw after someone else's change without moving the reader's focus or wiping a price being typed
+let stale=false;
+function redraw(){const a=document.activeElement;if(a&&a.matches('#saved input')&&!a.readOnly){stale=true;return}stale=false;
+ const sel=a&&a.dataset.save?`#${a.closest('#list')?'list':'saved'} [data-save="${a.dataset.save}"]`:a&&a.dataset.k?`[data-k="${a.dataset.k}"]`:a&&a.id?'#'+a.id:'';
+ draw();if(sel&&!document.contains(a))document.querySelector(sel)?.focus({preventScroll:true})}
+let tt;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('toast').hidden=true},7000)};
+// one write at a time per document; true when it was stored
+const queue={};
+function write(path,fn){const go=async()=>{for(let n=0;;n++)try{await fn(LIVE.db.doc(path));return true}catch(e){
+  if(e&&e.code==='unavailable'&&!n){await new Promise(k=>setTimeout(k,400+Math.random()*800));continue}
+  if(e&&e.code==='invalid_argument'){LIVE.ro=true;toast(STATE.ro)}else toast('That change was not saved. Check your connection and try again.');redraw();return false}};
+ return queue[path]=(queue[path]||Promise.resolve()).then(go)}
+const pick=id=>write(`picks/${id}~${LIVE.me}`,d=>d.set({hotel:id,by:LIVE.me,at:Date.now()}));
+function toggle(id){
+ if(!LIVE.on){S.save=S.save.includes(id)?S.save.filter(x=>x!==id):[...S.save,id];redraw();return}
+ if(LIVE.ro){toast(STATE[LIVE.state==='lost'?'lost':'ro']);return}
+ if(mine().includes(id)){S.save=S.save.filter(x=>x!==id);write(`picks/${id}~${LIVE.me}`,d=>d.delete())}else pick(id)}
+function price(id,v){
+ if(!LIVE.on){if(v)S.p[id]=v;else delete S.p[id];redraw();return}
+ const old=LIVE.prices[id];LIVE.prices[id]=v;redraw();write('prices/'+id,d=>d.set({price:v})).then(ok=>{if(!ok&&LIVE.prices[id]===v){LIVE.prices[id]=old;redraw()}})}
+async function connect(){
+ if(!window.claude||!claude.use)return;
+ LIVE.state='wait';redraw();const slow=setTimeout(()=>{if(!LIVE.ready){LIVE.state='slow';redraw()}},10000);
+ let db=null,user=null;try{[db,user]=await Promise.all([claude.use('db'),claude.use('user')])}catch(e){}
+ const me=user&&db?await user.id():null;
+ if(!db||!me){clearTimeout(slow);LIVE.state='local';redraw();return}
+ LIVE.db=db;LIVE.me=me;LIVE.ro=(await user.can('data.write'))===false;
+ const lost=()=>{clearTimeout(slow);if(LIVE.on)LIVE.ro=true;LIVE.state=LIVE.on?'lost':'local';redraw()};
+ db.collection('picks').onSnapshot(q=>{
+  LIVE.picks=q.docs.map(d=>d.data()).filter(d=>H.some(h=>h.id===d.hotel)&&typeof d.by==='string').sort((a,b)=>(a.at||0)-(b.at||0));
+  LIVE.on=true;if(!q.metadata.fromCache){clearTimeout(slow);LIVE.ready=true;LIVE.state='ok'}redraw();
+  const ids=[...new Set(LIVE.picks.map(p=>p.by))].filter(i=>i!==me&&!LIVE.names[i]);
+  if(ids.length)user.profiles(ids).then(ps=>{for(const i of ids)LIVE.names[i]=((ps[i]&&ps[i].name)||'').split(' ')[0];redraw()}).catch(()=>{})
+ },lost);
+ db.collection('prices').onSnapshot(q=>{LIVE.prices={};for(const d of q.docs){const v=Number(d.data().price);if(v>0&&v<1e6)LIVE.prices[d.id]=v}if(LIVE.on)redraw()},lost);
+}
+const message=()=>['Our hotel shortlist:',...saved().map((i,n)=>{const h=H.find(x=>x.id===i);return`${n+1}. ${h.city}: ${h.hotel}. ${h.drive?h.drive:`Cheapest to fly in ${months(h.fm)}, ${rng(...h.fare)} per person from ${REG[h.reg][2]}`}. Two nights after $${cap(h)} off: ${rng(...after(h,cap(h)))}.`})].join('\n');
 $('types').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.kind=b.dataset.k;draw();$('types').querySelector('[aria-pressed=true]').focus({preventScroll:true});$('results').scrollIntoView({block:'start'})});
 $('f').addEventListener('submit',e=>e.preventDefault());
 $('f').addEventListener('change',e=>{S[e.target.id]=e.target.value;draw()});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-save]');
- if(b){const i=b.dataset.save,inList=$('list').contains(b);S.save=S.save.includes(i)?S.save.filter(x=>x!==i):[...S.save,i];draw();if(inList)$('list').querySelector(`[data-save="${i}"]`)?.focus({preventScroll:true});return}
+ if(b){toggle(b.dataset.save);return}
+ if(e.target.id==='merge'){e.target.disabled=true;for(const i of extra()){if(!await pick(i))break;if(S.p[i]&&!LIVE.prices[i])await write('prices/'+i,d=>d.set({price:S.p[i]}));S.save=S.save.filter(x=>x!==i)}redraw();return}
  if(e.target.id==='copy'){const t=message();try{await navigator.clipboard.writeText(t);$('said').textContent='Copied. Paste it into a text or email.'}
   catch(x){const a=$('copytext');a.hidden=false;a.value=t;a.focus();a.select();$('said').textContent='Select this text and copy it.'}}
 });
-$('saved').addEventListener('change',e=>{const i=e.target.dataset.p;if(!i)return;const v=parseFloat(e.target.value.replace(/[^\d.]/g,''));if(v>0)S.p[i]=v;else delete S.p[i];draw()});
+$('saved').addEventListener('change',e=>{const i=e.target.dataset.p;if(!i)return;const v=parseFloat(e.target.value.replace(/[^\d.]/g,''));e.target.blur();price(i,v>0?v:0)});
+$('saved').addEventListener('focusout',()=>setTimeout(()=>{if(stale)redraw()}));
 $('skip').innerHTML=[['Jan 15 – 18','Martin Luther King Jr. Day'],['Jan 21 – 31','Sundance festival, Boulder only'],['Feb 5 – 9','Mardi Gras, New Orleans only'],['Feb 12 – 15','Presidents Day and Valentine’s'],['Mar 26 – 28','Easter'],['May 28 – 31','Memorial Day'],['Jun 18 – 20','Juneteenth'],['Jul 2 – 5','Independence Day'],['Sep 3 – 6','Labor Day'],['Oct 8 – 11','Columbus Day'],['Nov 24 – 28','Thanksgiving']].map(r=>`<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('');
 draw();
 // the floating button hides while the shortlist is on screen
-if('IntersectionObserver'in window)new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;$('jump').hidden=seen||!S.save.length}).observe($('short'));
+if('IntersectionObserver'in window)new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;$('jump').hidden=seen||!saved().length}).observe($('short'));
+connect();
 }
 </script>
 </body>
